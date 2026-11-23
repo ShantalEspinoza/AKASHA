@@ -91,11 +91,23 @@ class WorkflowTests(TestCase):
         self.assertEqual(form["units_text"].value(), "Variables")
         self.assertEqual(form["bibliography"].value(), "Referencia ficticia")
 
+
     def test_coordinator_cannot_edit_teacher_version(self):
         version = self.make_version()
         self.client.force_login(self.coordinator)
-        response = self.client.get(reverse("edit_version", args=[version.pk]))
-        self.assertEqual(response.status_code, 403)
+
+        draft_response = self.client.get(
+            reverse("edit_version", args=[version.pk])
+        )
+        self.assertEqual(draft_response.status_code, 404)
+
+        submit_version(version=version, user=self.teacher)
+
+        submitted_response = self.client.get(
+            reverse("edit_version", args=[version.pk])
+        )
+        self.assertEqual(submitted_response.status_code, 403)
+
 
     def test_invalid_submission_preserves_draft(self):
         version = self.make_version(bibliography="")
