@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}{{ version.course.code }} · V{{ version.number }}{% endblock %}
+{% block breadcrumb %}VERSIÓN / V{{ version.number }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'course_detail' version.course.pk %}">← Historial de {{ version.course.code }}</a>
+<div class="page-heading"><div><span class="eyebrow eyebrow--dark">{{ version.course.code }} / VERSIÓN {{ version.number }}</span><h1>{{ version.course.title }}</h1><p>Creada {{ version.created_at|date:'d/m/Y H:i' }} · <span class="status status--{{ version.status }}">{{ version.get_status_display }}</span></p></div>
+<div class="action-group"><a class="btn btn-outline" href="{% url 'export_version' version.pk %}">↓ Exportar DOCX</a>
+{% if can_edit %}<form method="post" action="{% url 'reuse_version' version.pk %}">{% csrf_token %}<button class="btn btn-secondary" type="submit">Crear nueva versión ↗</button></form>{% endif %}</div></div>
+<div class="detail-grid"><div class="detail-main"><section class="workspace-card"><div class="section-head"><div><span class="eyebrow eyebrow--dark">CONTENIDO ACADÉMICO</span><h2>Datos recuperados</h2></div>{% if can_edit and version.status == 'draft' %}<a class="text-link" href="{% url 'edit_version' version.pk %}">Editar campos ↗</a>{% endif %}</div>
+<div class="document-section"><span>01 / OBJETIVO GENERAL</span><p>{{ version.data.general_objective|default:'No consignado'|linebreaksbr }}</p></div>
+<div class="document-section"><span>02 / UNIDADES</span>{% if version.data.units %}<ol class="unit-list">{% for unit in version.data.units %}<li>{{ unit }}</li>{% endfor %}</ol>{% else %}<p>Sin unidades registradas.</p>{% endif %}</div>
+<div class="document-section"><span>03 / BIBLIOGRAFÍA</span><p>{{ version.data.bibliography|default:'No consignada'|linebreaksbr }}</p></div></section>
+<section class="workspace-card"><div class="section-head"><div><span class="eyebrow eyebrow--dark">REGISTRO</span><h2>Revisiones</h2></div></div>{% for event in reviews %}<div class="audit-event"><strong>{{ event.get_decision_display }}</strong><span>{{ event.created_at|date:'d/m/Y H:i' }} · {{ event.reviewer.username }}</span>{% if event.note %}<p>{{ event.note }}</p>{% endif %}</div>{% empty %}<p class="muted">Esta versión todavía no tiene revisiones.</p>{% endfor %}</section></div>
+<aside class="detail-side"><section class="verification-card"><span class="eyebrow">COMPROBACIÓN DOCUMENTAL</span><h3>{% if issues %}Hay campos pendientes.{% else %}Datos requeridos completos.{% endif %}</h3><p>Política aplicada de {{ policy.institution.name }} · revisión {{ display_policy_revision }}.</p>
+{% if issues %}<ul class="issue-list">{% for issue in issues %}<li>{{ issue.message }}</li>{% endfor %}</ul>{% else %}<div class="validation-success">✓ Campos configurados presentes</div>{% endif %}
+{% if can_edit and version.status == 'draft' %}<form method="post" action="{% url 'submit_version' version.pk %}">{% csrf_token %}<button class="btn btn-primary btn-full" type="submit">Presentar a coordinación ↗</button></form>{% endif %}
+{% if membership.role == 'coordinator' and version.status == 'submitted' %}<a class="btn btn-primary btn-full" href="{% url 'review_version' version.pk %}">Registrar revisión ↗</a>{% endif %}
+</section><p class="sidebar-note">Este control confirma presencia de campos; no evalúa la calidad pedagógica ni acredita programas. La plantilla exportada es ficticia.</p></aside></div>
+{% endblock %}

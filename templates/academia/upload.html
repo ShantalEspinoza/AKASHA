@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Importar documento{% endblock %}
+{% block breadcrumb %}IMPORTAR DOCUMENTO{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow eyebrow--dark">FLUJO / 01 — INGESTA</span><h1>Comienza con <em>lo que ya existe.</em></h1><p>El documento original no se almacena. AKASHA extrae campos identificados por etiquetas y te permite revisarlos antes de presentar el programa.</p></div></div>
+<div class="form-layout"><section class="workspace-card form-card"><div class="section-head"><div><span class="eyebrow eyebrow--dark">DOCUMENTO DE ORIGEN</span><h2>Importar programa</h2></div><span class="step-tag">PASO 1 DE 3</span></div>
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="form-field"><label for="{{ form.document.id_for_label }}">{{ form.document.label }}</label>{{ form.document }}{% for error in form.document.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}<small>{{ form.document.help_text }}</small></div>
+  <div class="form-grid"><div class="form-field"><label for="{{ form.fallback_code.id_for_label }}">{{ form.fallback_code.label }}</label>{{ form.fallback_code }}{% for error in form.fallback_code.errors %}<span class="field-error">{{ error }}</span>{% endfor %}<small>{{ form.fallback_code.help_text }}</small></div>
+  <div class="form-field"><label for="{{ form.fallback_title.id_for_label }}">{{ form.fallback_title.label }}</label>{{ form.fallback_title }}{% for error in form.fallback_title.errors %}<span class="field-error">{{ error }}</span>{% endfor %}<small>{{ form.fallback_title.help_text }}</small></div></div>
+  <div class="form-actions"><a class="btn btn-ghost" href="{% url 'home' %}">Cancelar</a><button type="submit" class="btn btn-primary">Extraer y revisar <span aria-hidden="true">↗</span></button></div>
+</form></section>
+<aside class="information-panel"><span class="eyebrow">ANTES DE EMPEZAR</span><h3>¿Qué puede reconocer?</h3><p>Esta versión acepta DOCX con etiquetas de sección. Por ejemplo:</p>
+<pre>Código: PRO101
+Asignatura: Programación I
+Objetivo general: ...
+Unidad 1: Introducción
+Unidad 2: Algoritmos
+Bibliografía: ...</pre>
+<p>Admite párrafos y tablas simples de dos columnas. No interpreta automáticamente archivos con formatos arbitrarios, PDF, imágenes o sílabos complejos.</p><hr><p class="panel-small">Para probar el flujo, usa <code>examples/programa_demo.docx</code> incluido en el proyecto.</p></aside></div>
+{% endblock %}

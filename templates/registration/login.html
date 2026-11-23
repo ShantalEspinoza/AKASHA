@@ -1,0 +1,24 @@
+{% load static %}
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Acceso · AKASHA</title><link rel="stylesheet" href="{% static 'css/site.css' %}"></head>
+<body class="auth-page"><a class="skip-link" href="#main">Ir al contenido</a>
+  <main id="main" class="auth-layout">
+    <section class="auth-visual" aria-label="Presentación de AKASHA">
+      <a class="brand brand--light" href="{% url 'login' %}"><span class="brand-symbol" aria-hidden="true"><span></span></span><span><strong>AKASHA</strong><small>ACADEMIC OPERATIONS</small></span></a>
+      <div class="auth-manifesto"><span class="eyebrow">ARCHIVO / TRANSFORMACIÓN / CONTINUIDAD</span>
+        <h1>El conocimiento permanece.<br><em>El trabajo evoluciona.</em></h1>
+        <p>Una nueva forma de preparar y verificar documentación académica sin reconstruir lo que ya existe.</p></div>
+      <div class="orbit" aria-hidden="true"><span class="orbit-core"></span><span class="orbit-small"></span></div>
+      <span class="auth-caption">PROTOCOLO 0.1 · DEMOSTRACIÓN LOCAL</span>
+    </section>
+    <section class="auth-form-wrap"><form method="post" class="auth-form">{% csrf_token %}
+      <span class="eyebrow eyebrow--dark">BIENVENIDA / BIENVENIDO</span><h2>Accede a tu espacio.</h2><p>Utiliza una de las cuentas de demostración creadas con <code>seed_demo</code>.</p>
+      {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <label for="id_username">Usuario</label>{{ form.username }}
+      <label for="id_password">Contraseña</label>{{ form.password }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primary btn-full" type="submit">Entrar a AKASHA <span aria-hidden="true">↗</span></button>
+      <p class="auth-disclaimer">Prototipo académico. No utilizar información institucional confidencial.</p>
+    </form></section>
+  </main>
+</body></html>

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Vista general{% endblock %}
+{% block breadcrumb %}VISTA GENERAL{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow eyebrow--dark">INSTITUCIÓN · {{ membership.institution.name|upper }}</span>
+<h1>{% if membership.role == 'coordinator' %}Visión documental <em>institucional.</em>{% else %}Tu trabajo, <em>con continuidad.</em>{% endif %}</h1>
+<p>{% if membership.role == 'coordinator' %}Consulta qué documentos se han presentado y cuáles necesitan revisión.{% else %}Reutiliza programas académicos, revisa sus datos y genera documentos con trazabilidad.{% endif %}</p></div>
+{% if membership.role == 'teacher' %}<a class="btn btn-primary" href="{% url 'upload' %}">+ Importar programa</a>{% endif %}</div>
+<div class="stat-grid"><div class="stat"><span>ASIGNATURAS</span><strong>{{ counts.courses|stringformat:'02d' }}</strong><small>En tu espacio de trabajo</small></div>
+<div class="stat"><span>PRESENTADAS</span><strong>{{ counts.submitted|stringformat:'02d' }}</strong><small>Pendientes de revisión</small></div>
+<div class="stat"><span>CON OBSERVACIONES</span><strong>{{ counts.observed|stringformat:'02d' }}</strong><small>Requieren nueva versión</small></div>
+<div class="stat"><span>REVISADAS CONFORMES</span><strong>{{ counts.approved|stringformat:'02d' }}</strong><small>Estado documental, no calidad pedagógica</small></div></div>
+<section class="workspace-card"><div class="section-head"><div><span class="eyebrow eyebrow--dark">REGISTRO / 01</span><h2>Programas de asignatura</h2></div><span class="muted">Última versión por asignatura</span></div>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>ASIGNATURA</th><th>RESPONSABLE</th><th>VERSIÓN</th><th>ESTADO</th><th></th></tr></thead><tbody>
+{% for row in rows %}<tr><td><a class="course-name" href="{% url 'course_detail' row.course.pk %}">{{ row.course.title }}</a><span class="table-sub">{{ row.course.code }}</span></td><td>{{ row.course.owner.username }}</td><td>{% if row.latest %}V{{ row.latest.number }}{% else %}—{% endif %}</td><td>{% if row.latest %}<span class="status status--{{ row.latest.status }}">{{ row.latest.get_status_display }}</span>{% else %}—{% endif %}</td><td><a class="table-link" href="{% url 'course_detail' row.course.pk %}">Abrir ↗</a></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty-state"><div class="empty-art" aria-hidden="true">◎</div><h3>Aún no hay programas registrados.</h3><p>{% if membership.role == 'teacher' %}Empieza por importar el documento Word de demostración.{% else %}Las entregas aparecerán aquí cuando los docentes las registren.{% endif %}</p>{% if membership.role == 'teacher' %}<a class="btn btn-outline" href="{% url 'upload' %}">Importar mi primer programa</a>{% endif %}</div>{% endif %}
+</section>
+<div class="footnote"><span class="marker"></span> Estados administrativos del prototipo. Ningún indicador representa automáticamente calidad educativa ni ahorro financiero.</div>
+{% endblock %}

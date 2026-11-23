@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Revisar datos{% endblock %}
+{% block breadcrumb %}EDICIÓN / V{{ version.number }}{% endblock %}
+{% block content %}<a class="back-link" href="{% url 'version_detail' version.pk %}">← Volver a la versión</a>
+<div class="page-heading"><div><span class="eyebrow eyebrow--dark">FLUJO / 02 — VERIFICACIÓN HUMANA</span><h1>Revisa antes de <em>presentar.</em></h1><p>{{ version.course.title }} · V{{ version.number }}. Corrige únicamente lo que haga falta. La versión anterior se conserva independiente.</p></div></div>
+<section class="workspace-card form-card form-card--wide"><div class="section-head"><div><span class="eyebrow eyebrow--dark">DATOS ESTRUCTURADOS</span><h2>Revisión del contenido</h2></div><span class="step-tag">PASO 2 DE 3</span></div>
+<form method="post" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+{% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}
+<div class="form-actions"><a class="btn btn-ghost" href="{% url 'version_detail' version.pk %}">Cancelar</a><button type="submit" class="btn btn-primary">Guardar borrador ↗</button></div></form></section>
+{% endblock %}

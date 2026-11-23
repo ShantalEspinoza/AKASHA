@@ -1,0 +1,54 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AKASHA, prototipo de operaciones documentales académicas">
+  <title>{% block title %}AKASHA{% endblock %} · Academic Operations</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Ir al contenido principal</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegación principal">
+      <a class="brand" href="{% url 'home' %}" aria-label="AKASHA, inicio">
+        <span class="brand-symbol" aria-hidden="true"><span></span></span>
+        <span><strong>AKASHA</strong><small>ACADEMIC OPERATIONS</small></span>
+      </a>
+      <div class="sidebar-section">ESPACIO DE TRABAJO</div>
+      <nav class="side-nav">
+        <a href="{% url 'home' %}" class="side-link"> <span class="nav-icon">◫</span> Vista general</a>
+        {% if membership and membership.role == 'teacher' %}
+          <a href="{% url 'upload' %}" class="side-link"><span class="nav-icon">↥</span> Importar programa</a>
+        {% endif %}
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="environment-label">ENTORNO DE DEMOSTRACIÓN</span>
+        <p>Datos ficticios · Sin integración LMS</p>
+        {% if request.user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="text-button" type="submit">Cerrar sesión <span aria-hidden="true">↗</span></button>
+        </form>
+        {% endif %}
+      </div>
+    </aside>
+    <div class="app-content">
+      <header class="topbar">
+        <span class="topbar-label">AKASHA / <span>{% block breadcrumb %}ESPACIO{% endblock %}</span></span>
+        {% if membership %}<span class="user-pill">{{ membership.get_role_display }} <span class="user-dot" aria-hidden="true"></span> {{ request.user.username }}</span>{% endif %}
+      </header>
+      <main id="main" class="main-content">
+        {% if messages %}
+          <div class="notices" aria-live="polite">
+            {% for message in messages %}<div class="notice {% if message.tags %}notice--{{ message.tags }}{% endif %}">{{ message }}</div>{% endfor %}
+          </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+      <footer class="page-footer">AKASHA 0.1 <span aria-hidden="true">·</span> Prototype / Academic memory, made useful</footer>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{{ course.code }}{% endblock %}
+{% block breadcrumb %}ASIGNATURA / {{ course.code }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'home' %}">← Volver al espacio de trabajo</a>
+<div class="page-heading"><div><span class="eyebrow eyebrow--dark">{{ course.code }} / ARCHIVO ACADÉMICO</span><h1>{{ course.title }}</h1><p>Responsable: {{ course.owner.username }} · {{ course.institution.name }}</p></div></div>
+<section class="workspace-card"><div class="section-head"><div><span class="eyebrow eyebrow--dark">EVOLUCIÓN / HISTORIAL</span><h2>Versiones registradas</h2></div></div>
+<div class="version-list">{% for version in versions %}<a class="version-row" href="{% url 'version_detail' version.pk %}"><span class="version-index">V{{ version.number }}</span><span class="version-description"><strong>Versión {{ version.number }}</strong><small>Creada {{ version.created_at|date:'d/m/Y H:i' }} {% if version.based_on %}· A partir de V{{ version.based_on.number }}{% endif %}</small></span><span class="status status--{{ version.status }}">{{ version.get_status_display }}</span><span class="right-arrow" aria-hidden="true">↗</span></a>{% empty %}<p>No existen versiones.</p>{% endfor %}</div>
+</section>
+{% endblock %}

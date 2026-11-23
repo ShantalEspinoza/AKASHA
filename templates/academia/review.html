@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Revisar entrega{% endblock %}
+{% block breadcrumb %}REVISIÓN / V{{ version.number }}{% endblock %}
+{% block content %}<a class="back-link" href="{% url 'version_detail' version.pk %}">← Volver al documento</a>
+<div class="page-heading"><div><span class="eyebrow eyebrow--dark">FLUJO / 03 — COORDINACIÓN</span><h1>Registrar <em>revisión.</em></h1><p>{{ version.course.code }} · {{ version.course.title }} · V{{ version.number }}</p></div></div>
+<section class="workspace-card form-card form-card--wide"><div class="section-head"><div><span class="eyebrow eyebrow--dark">DECISIÓN DOCUMENTAL</span><h2>Resultado de la revisión</h2></div><span class="step-tag">PASO 3 DE 3</span></div>
+<form method="post" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+{% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}</div>{% endfor %}
+<div class="form-actions"><a class="btn btn-ghost" href="{% url 'version_detail' version.pk %}">Cancelar</a><button class="btn btn-primary" type="submit">Registrar decisión ↗</button></div></form></section>
+{% endblock %}
