@@ -14,3 +14,6 @@ media/
 staticfiles/
 .DS_Store
 .vscode/settings.json
+
+# Local documents submitted outside GitHub
+/docs/entrega_parcial2/

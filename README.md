@@ -1,22 +1,20 @@
-# AKASHA — Academic Operations
+# AKASHA
 
-**MVP académico · versión 0.5.5**  
-Shantal Espinoza · André Zubieta  
-Práctica Interna · Universidad Privada Boliviana · 2026
+Plataforma de apoyo a la gestión académica, desarrollada con Django.
 
-AKASHA es una aplicación Django de apoyo a operaciones académicas. Permite preparar y revisar programas de asignatura, preservar sus versiones y analizar alternativas de oferta académica con restricciones y decisiones humanas documentadas.
+AKASHA organiza la revisión documental de asignaturas y permite explorar alternativas de oferta académica. Los resultados son insumos para una decisión humana: no modifican automáticamente la oferta oficial.
 
-## Qué contiene
+## Funcionalidades
 
-- **Gestión documental:** importación de Word estructurado, revisión humana, validación de campos y control de versiones.
-- **Inteligencia de Oferta:** importación de oferta académica desde CSV, indicadores de capacidad y ocupación, escenarios, restricciones, referencias de evidencia, planificación preliminar de recursos y decisión humana.
-- **Validación:** pruebas automatizadas Django, comprobaciones de esquema y registro interno de valoraciones.
+- **Gestión documental:** carga de programas de asignatura en Word, revisión por roles y seguimiento de versiones.
+- **Inteligencia de Oferta:** importación de archivos CSV, indicadores de demanda, capacidad, ocupación y costo docente estimado.
+- **Análisis de escenarios:** comparación de grupos, registro de restricciones, referencias de evidencia y decisiones justificadas.
+- **Planificación preliminar:** aulas, horarios, recursos docentes y condiciones institucionales por verificar.
+- **Control de calidad:** pruebas automatizadas y auditoría descriptiva del flujo.
 
-El producto es un **MVP local**, no un LMS, un SaaS publicado ni un sistema de decisión académica automática.
+## Inicio rápido (Windows / PowerShell)
 
-## Ejecutar en Windows
-
-Abrir PowerShell en la carpeta que contiene `manage.py`:
+Desde la carpeta que contiene `manage.py`:
 
 ```powershell
 py -3.13 -m venv .venv
@@ -26,17 +24,22 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
 
-Abrir http://127.0.0.1:8000/. `seed_demo` genera credenciales **aleatorias** para `docente_demo` y `coordinacion_demo`: conservarlas de manera privada. No se incluyen contraseñas en GitHub.
+Abrir <http://127.0.0.1:8000/> en el navegador. El comando `seed_demo` prepara cuentas de demostración y entrega sus contraseñas por la terminal. No se deben subir credenciales al repositorio.
 
-## Demo reproducible
+Si ya existe un entorno `.venv` configurado, se puede iniciar directamente con:
 
-- Documentos de prueba: `examples/programa_demo.docx` y `examples/programa_incompleto.docx`.
-- Oferta sintética: `examples/oferta_demo_2027_1.csv`.
-- Ficha, guion, informe y pasos: `docs/entrega_parcial2/`.
+```powershell
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+```
 
-El caso PRO101 contiene 30 estudiantes y 54 plazas en tres grupos. Una reorganización a dos grupos con 36 plazas no es automáticamente viable: faltan comprobaciones de horarios, docentes, aulas y continuidad.
+## Datos para explorar el sistema
 
-## Verificación
+- Programas de muestra: `examples/programa_demo.docx` y `examples/programa_incompleto.docx`, si están presentes en la copia de trabajo.
+- Oferta académica sintética: `examples/oferta_demo_2027_1.csv`.
+
+Los archivos de demostración no representan información oficial de una universidad.
+
+## Comprobaciones
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
@@ -44,12 +47,28 @@ El caso PRO101 contiene 30 estudiantes y 54 plazas en tres grupos. Una reorganiz
 .\.venv\Scripts\python.exe manage.py test -v 1
 ```
 
-No publicar `.env`, `db.sqlite3`, `.venv/`, archivos institucionales ni información personal. El servidor `runserver` es exclusivamente de desarrollo.
+El proyecto incluye también un comando de auditoría interna:
 
-## Estado de validación
+```powershell
+.\.venv\Scripts\python.exe manage.py auditar_mvp --institution institucion-demo
+```
 
-Se completó una revisión interna con escenarios y decisiones académicas. La experiencia de uso de 0.5.4 se valoró como parcialmente mejorada; 0.5.5 reduce la carga visual. Se reportaron usos informales por terceros, todavía sin datos individuales verificados. No se presentan como validación comercial.
+Este comando resume registros internos, pero no sustituye una validación de usabilidad con participantes externos.
 
-## Documentación
+## Organización del proyecto
 
-Revisar el informe `docs/entrega_parcial2/AKASHA_Parcial2_GTM_Feedback.pdf` y la ficha técnica para la demo local. El formulario de gestión de sílabos está en [Google Forms](https://docs.google.com/forms/d/1YkyU9gdIR4aO3-thHYO4Q8EVRLB-TCdYNIh_2WdJq9M/viewform).
+| Ruta | Contenido |
+| --- | --- |
+| `oferta/` | Modelos, lógica y vistas de Inteligencia de Oferta |
+| `templates/` y `static/` | Interfaces y recursos visuales |
+| `config/` | Configuración y rutas de Django |
+| `examples/` | Archivos para pruebas y demostraciones |
+| `docs/` | Documentación técnica y de desarrollo |
+
+## Seguridad y alcance
+
+AKASHA es un **MVP en desarrollo**. `runserver` se utiliza solo para pruebas locales; no es una configuración de producción. Evitar subir `.env`, `db.sqlite3`, `.venv/`, contraseñas y datos académicos personales o institucionales sin autorización.
+
+---
+
+**Desarrollo:** Shantal Espinoza y André Zubieta.
