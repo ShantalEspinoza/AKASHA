@@ -212,3 +212,8 @@ textarea { resize: vertical; min-height: 92px; }
   .side-nav { margin: 18px 0 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+/* Iconos de navegación estables: SVG sin dependencia de glifos o fuentes instaladas. */
+.side-link.is-active {background:#343340;color:#fff;}
+.offer-nav-icon {display:inline-flex;align-items:center;justify-content:center;flex:0 0 25px;line-height:1;}
+.offer-nav-icon svg {display:block;max-width:20px;color:#cbb8e6;}

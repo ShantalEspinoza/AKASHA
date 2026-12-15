@@ -1,0 +1,39 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Aulas · Inteligencia de oferta{% endblock %}
+{% block breadcrumb %}INTELIGENCIA DE OFERTA / AULAS{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/oferta.css' %}">{% endblock %}
+{% block content %}
+<div class="offer-workspace" id="aulas">
+  {% include 'oferta/_workspace_nav.html' with current='rooms' %}
+  <header class="offer-workspace-header"><div><p class="offer-kicker">RECURSOS DECLARADOS · {{ membership.institution.name|upper }}</p><h1>Catálogo de <em>aulas.</em></h1><p>Registra capacidades y códigos de espacios para evaluar propuestas académicas. Este catálogo no refleja ocupación oficial ni realiza reservas.</p></div>
+  <aside class="offer-workspace-note"><strong>Solo para planificación</strong><span>Una propuesta sin cruces internos no garantiza disponibilidad real.</span></aside></header>
+  <div class="offer-workspace-stats" aria-label="Resumen de aulas">
+    <div><strong>{{ rooms_count }}</strong><span>Aulas registradas</span></div><div><strong>{{ rooms_active_count }}</strong><span>Activas para propuestas</span></div>
+    <div><strong>{{ rooms_inactive_count }}</strong><span>Desactivadas</span></div>
+  </div>
+  <div class="offer-two-col offer-workspace-grid">
+    <section class="offer-panel" aria-labelledby="rooms-title"><span class="offer-section-number">01 / INVENTARIO</span><h2 id="rooms-title">Espacios registrados</h2>
+      {% if rooms %}
+      <div class="offer-table-wrap"><table class="offer-table"><thead><tr><th scope="col">AULA</th><th scope="col">PLAZAS</th><th scope="col">ESTADO</th><th scope="col">ACCIÓN</th></tr></thead><tbody>
+      {% for aula in rooms %}<tr>
+        <td><strong>{{ aula.code }}</strong><span>{{ aula.description|default:'Sin descripción' }}</span></td>
+        <td>{{ aula.capacity }}</td>
+        <td><span class="offer-status{% if not aula.active %} is-muted{% endif %}">{% if aula.active %}Activa{% else %}Inactiva{% endif %}</span></td>
+        <td>{% if aula.active %}<form method="post" action="{% url 'offer_deactivate_room' aula.pk %}" class="offer-inline-form">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> Confirmar</label><button type="submit" class="offer-text-action">Desactivar</button></form>{% else %}<span class="offer-quiet">—</span>{% endif %}</td>
+      </tr>{% endfor %}
+      </tbody></table></div>
+      {% else %}<div class="offer-workspace-empty"><strong>Todavía no hay aulas registradas.</strong><p>Registra tu primera aula en el formulario de la derecha; después podrás utilizarla en las propuestas de horario.</p></div>{% endif %}
+      <p class="offer-card-footnote">Desactivar un aula conserva sus referencias históricas y la excluye de nuevas propuestas.</p>
+    </section>
+    <section class="offer-panel offer-form-panel" aria-labelledby="room-add-title"><span class="offer-section-number">02 / INCORPORAR RECURSO</span><h2 id="room-add-title">Registrar aula</h2><p>Introduce el código oficial del espacio y su capacidad máxima declarada.</p>
+      <form method="post" novalidate>{% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-field">{{ form.code.label_tag }}{{ form.code }}{{ form.code.errors }}</div>
+        <div class="form-field">{{ form.description.label_tag }}{{ form.description }}{{ form.description.errors }}</div>
+        <div class="form-field">{{ form.capacity.label_tag }}{{ form.capacity }}{{ form.capacity.errors }}</div>
+        <button type="submit" class="btn btn-primary">Registrar aula</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

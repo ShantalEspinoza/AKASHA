@@ -1,0 +1,68 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Inteligencia de oferta{% endblock %}
+{% block breadcrumb %}INTELIGENCIA DE OFERTA / ANÁLISIS{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/oferta.css' %}">{% endblock %}
+{% block content %}
+<div class="offer-workspace offer-ui-055 offer-page-index" id="oferta-inicio">
+  {% include 'oferta/_workspace_nav.html' with current='analysis' %}
+  <header class="offer-workspace-header">
+    <div>
+      <p class="offer-kicker">ESPACIO DE PLANIFICACIÓN · {{ membership.institution.name|upper }}</p>
+      <h1>Oferta <em>académica.</em></h1>
+      <p>Analiza, compara y documenta decisiones.</p>
+    </div>
+    <aside class="offer-workspace-note" aria-label="Alcance del módulo"><strong>Apoyo a la decisión</strong><span>No modifica la oferta oficial.</span></aside>
+  </header>
+  <div class="offer-process" aria-label="Secuencia de trabajo">
+    <div><span>1</span><strong>Datos</strong><small>Importar y verificar</small></div>
+    <div><span>2</span><strong>Escenarios</strong><small>Analizar alternativas</small></div>
+    <div><span>3</span><strong>Recursos</strong><small>Evaluar aulas y docentes</small></div>
+    <div><span>4</span><strong>Decisión</strong><small>Justificar y registrar</small></div>
+  </div>
+  <div class="offer-two-col offer-entry-columns offer-core-grid">
+    <section class="offer-panel offer-import" aria-labelledby="import-title" id="importar">
+      <span class="offer-section-number">01 / DATOS DE ENTRADA</span>
+      <h2 id="import-title">Importar oferta académica</h2>
+      <p>Importa grupos y matrículas agregadas.</p>
+      <div class="offer-file-resources" aria-label="Formato institucional">
+        <strong>Formato de importación</strong>
+        <p>Plantilla vacía para preparar el CSV.</p>
+        <ul class="offer-resources-list"><li><a href="{% static 'examples/oferta_plantilla_vacia.csv' %}" download>Descargar plantilla CSV vacía <span aria-hidden="true">↓</span></a></li></ul>
+        <details class="offer-help-details"><summary>Privacidad y trazabilidad</summary><p>Incluye solo datos agregados autorizados, sin nombres ni identificadores personales. AKASHA guarda el autor, la fecha y la huella SHA-256.</p></details>
+      </div>
+      <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+        <div class="form-field">
+          {{ form.document.label_tag }}{{ form.document }}
+          {% if form.document.errors %}<div class="form-errors" role="alert">{{ form.document.errors }}</div>{% endif %}
+          <details class="offer-help-details"><summary>Requisitos del CSV</summary><p>{{ form.document.help_text }}</p><p>CSV UTF-8; una fila por grupo; separador coma; punto decimal.</p></details>
+        </div>
+        <button type="submit" class="btn btn-primary" name="intent" value="upload">Validar e importar CSV</button>
+      </form>
+      <details class="offer-file-spec"><summary>Consultar columnas y límites del CSV</summary>
+        <p>Columnas requeridas, en este orden:</p>
+        <code>periodo,carrera,codigo,asignatura,grupo,inscritos,capacidad,costo_docente_bs</code>
+        <p>Un periodo por archivo; capacidad igual o mayor a inscritos; máximo 300 grupos y 256 KiB.</p>
+      </details>
+    </section>
+    <section class="offer-panel offer-history" aria-labelledby="history-title">
+      <span class="offer-section-number">02 / CONTINUIDAD DEL TRABAJO</span>
+      <h2 id="history-title">Cargas anteriores</h2>
+      <p>Retoma el análisis donde lo dejaste.</p>
+      {% if snapshots %}
+      <div class="offer-history-list" aria-label="Últimas cargas">
+        {% for snapshot in snapshots %}
+          <a href="{% url 'offer_detail' snapshot.pk %}" class="offer-history-row"><span class="offer-date">{{ snapshot.created_at|date:'d M Y' }}</span><span><strong>{{ snapshot.period }}</strong><small>Carga {{ snapshot.pk }} · {{ snapshot.created_by.username }}</small></span><span aria-hidden="true">↗</span></a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="offer-workspace-empty" role="status"><strong>Aún no hay cargas registradas.</strong><p>Comienza preparando el CSV institucional con la plantilla vacía. Tras importarlo, aparecerá aquí para consultar y evaluar.</p><a href="#import-title">Ir a importar datos</a></div>
+      {% endif %}
+      <div class="offer-history-footnote">Solo se muestran las últimas 20 cargas de esta institución. Una carga no modifica otra.</div>
+    </section>
+  </div>
+  <section class="offer-workspace-footer" aria-labelledby="resource-title">
+    <div><span class="offer-section-number">RECURSOS PARA EVALUAR</span><h2 id="resource-title">Preparar la planificación</h2><p>Consulta aulas, docentes y reglas cuando tu escenario los necesite.</p></div>
+    <div class="offer-workspace-action-row"><a href="{% url 'offer_rooms' %}">Catálogo de aulas <span aria-hidden="true">↗</span></a><a href="{% url 'offer_staff' %}">Disponibilidad docente <span aria-hidden="true">↗</span></a><a href="{% url 'offer_policy' %}">Criterios institucionales <span aria-hidden="true">↗</span></a><a href="{% url 'offer_validation' %}">Indicadores del piloto <span aria-hidden="true">↗</span></a></div>
+  </section>
+</div>
+{% endblock %}

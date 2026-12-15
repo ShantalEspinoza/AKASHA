@@ -1,0 +1,82 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Docentes · Inteligencia de oferta{% endblock %}
+{% block breadcrumb %}INTELIGENCIA DE OFERTA / DOCENTES{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/oferta.css' %}">{% endblock %}
+{% block content %}
+<div class="offer-workspace" id="docentes">
+  {% include 'oferta/_workspace_nav.html' with current='staff' %}
+  <header class="offer-workspace-header">
+    <div><p class="offer-kicker">RECURSOS DECLARADOS · {{ membership.institution.name|upper }}</p><h1>Planificación <em>docente.</em></h1>
+      <p>Organiza códigos internos y disponibilidades semanales por periodo académico para contrastarlos con los borradores de aula.</p>
+    </div>
+    <aside class="offer-workspace-note"><strong>Disponibilidad declarada</strong><span>No equivale a confirmación de contratos, licencias u horarios oficiales.</span></aside>
+  </header>
+  <div class="offer-workspace-stats" aria-label="Resumen de recursos docentes">
+    <div><strong>{{ resources_count }}</strong><span>Códigos registrados</span></div>
+    <div><strong>{{ active_count }}</strong><span>Recursos activos</span></div>
+    <div><strong>{{ available_count }}</strong><span>Franjas vigentes declaradas</span></div>
+  </div>
+  <div class="offer-two-col offer-workspace-grid">
+    <section class="offer-panel" aria-labelledby="staff-list-title"><span class="offer-section-number">01 / CATÁLOGO</span><h2 id="staff-list-title">Recursos docentes</h2>
+      {% if resources %}
+        <div class="offer-table-wrap"><table class="offer-table"><thead><tr><th scope="col">CÓDIGO</th><th scope="col">ESTADO</th><th scope="col">ACCIÓN</th></tr></thead><tbody>
+        {% for instructor in resources %}
+          <tr{% if current_resource.pk == instructor.pk %} class="offer-selected-row"{% endif %}>
+            <td><strong>{{ instructor.code }}</strong><a class="offer-table-action" href="?resource={{ instructor.pk }}#disponibilidad">Ver franjas</a></td>
+            <td><span class="offer-status{% if not instructor.active %} is-muted{% endif %}">{% if instructor.active %}Activo{% else %}Inactivo{% endif %}</span></td>
+            <td>{% if instructor.active %}<form method="post" action="{% url 'offer_staff_deactivate' instructor.pk %}" class="offer-inline-form">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> Confirmar</label><button type="submit" class="offer-text-action">Desactivar</button></form>{% else %}<span class="offer-quiet">—</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody></table></div>
+      {% else %}
+        <div class="offer-workspace-empty"><strong>No hay recursos docentes registrados.</strong><p>Registra el primer código interno para declarar sus disponibilidades.</p></div>
+      {% endif %}
+      <p class="offer-card-footnote">Desactivar un recurso conserva su historial, pero exige revisar las propuestas asociadas.</p>
+    </section>
+    <section class="offer-panel offer-form-panel" aria-labelledby="staff-add-title"><span class="offer-section-number">02 / INCORPORAR RECURSO</span><h2 id="staff-add-title">Registrar código</h2>
+      <p>Usa un identificador interno. Evita nombres, números de contrato o documentos de identidad.</p>
+      <form method="post" novalidate>{% csrf_token %}
+        {% if teacher_form.non_field_errors %}<div role="alert" class="form-errors">{{ teacher_form.non_field_errors }}</div>{% endif %}
+        <div class="form-field">{{ teacher_form.code.label_tag }}{{ teacher_form.code }}{{ teacher_form.code.errors }}</div>
+        <button type="submit" class="btn btn-primary">Registrar recurso docente</button>
+      </form>
+    </section>
+  </div>
+  <section class="offer-panel offer-availability-panel" id="disponibilidad" aria-labelledby="availability-title">
+    <div class="offer-availability-header">
+      <div><span class="offer-section-number">03 / FRANJAS SEMANALES</span><h2 id="availability-title">Disponibilidad por periodo</h2><p>Selecciona un código del catálogo para ver y mantener sus franjas. Una franja se repite semanalmente en la propuesta.</p></div>
+      {% if current_resource %}<span class="offer-current-code">{{ current_resource.code }}</span>{% endif %}
+    </div>
+    {% if recent_periods %}<div class="offer-period-hint"><strong>Periodos de cargas recientes</strong>{% for period in recent_periods %}<code>{{ period }}</code>{% endfor %}</div>{% endif %}
+    {% if current_resource %}
+      {% if current_resource.active %}
+        <form method="post" action="{% url 'offer_staff_availability' current_resource.pk %}" novalidate class="offer-availability-form">{% csrf_token %}
+          {% if availability_form.non_field_errors %}<div class="form-errors" role="alert">{{ availability_form.non_field_errors }}</div>{% endif %}
+          <div class="offer-staff-form">
+            <div class="form-field"><label for="staff-period">Periodo académico</label><input id="staff-period" type="text" name="period" maxlength="32" placeholder="Ej.: 2027-1" value="{{ availability_form.period.value|default:'' }}" required>{{ availability_form.period.errors }}</div>
+            <div class="form-field"><label for="staff-weekday">Día</label><select id="staff-weekday" name="weekday" required>
+              <option value="lun"{% if availability_form.weekday.value == 'lun' %} selected{% endif %}>Lunes</option>
+              <option value="mar"{% if availability_form.weekday.value == 'mar' %} selected{% endif %}>Martes</option>
+              <option value="mie"{% if availability_form.weekday.value == 'mie' %} selected{% endif %}>Miércoles</option>
+              <option value="jue"{% if availability_form.weekday.value == 'jue' %} selected{% endif %}>Jueves</option>
+              <option value="vie"{% if availability_form.weekday.value == 'vie' %} selected{% endif %}>Viernes</option>
+              <option value="sab"{% if availability_form.weekday.value == 'sab' %} selected{% endif %}>Sábado</option>
+              <option value="dom"{% if availability_form.weekday.value == 'dom' %} selected{% endif %}>Domingo</option>
+            </select>{{ availability_form.weekday.errors }}</div>
+            <div class="form-field"><label for="staff-start">Desde</label><input id="staff-start" type="time" name="start_time" value="{{ availability_form.start_time.value|default:'' }}" required>{{ availability_form.start_time.errors }}</div>
+            <div class="form-field"><label for="staff-end">Hasta</label><input id="staff-end" type="time" name="end_time" value="{{ availability_form.end_time.value|default:'' }}" required>{{ availability_form.end_time.errors }}</div>
+          </div><button type="submit" class="btn btn-primary">Añadir franja declarada</button>
+        </form>
+      {% else %}<p class="offer-workspace-hint">El código seleccionado está desactivado. Su historial sigue disponible, pero no se pueden declarar nuevas franjas.</p>{% endif %}
+      <div class="offer-table-wrap"><table class="offer-table"><thead><tr><th scope="col">PERIODO</th><th scope="col">DÍA</th><th scope="col">HORARIO</th><th scope="col">ESTADO / ACCIÓN</th></tr></thead><tbody>
+      {% for entry in current_availability %}<tr>
+        <td><strong>{{ entry.period }}</strong></td><td>{{ entry.get_weekday_display }}</td><td>{{ entry.start_time|time:'H:i' }}–{{ entry.end_time|time:'H:i' }}</td>
+        <td>{% if entry.cancelled_at %}<span class="offer-status is-muted">Retirada {{ entry.cancelled_at|date:'d/m/Y H:i' }}</span>
+        {% else %}<form method="post" action="{% url 'offer_staff_availability_cancel' entry.pk %}" class="offer-inline-form">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> Confirmar</label><button class="offer-text-action" type="submit">Retirar franja</button></form>{% endif %}</td>
+      </tr>{% empty %}<tr><td colspan="4">Este recurso todavía no tiene franjas declaradas.</td></tr>{% endfor %}
+      </tbody></table></div>
+    {% else %}<div class="offer-workspace-empty"><strong>Primero registra un recurso docente.</strong><p>Las disponibilidades se podrán declarar por periodo y día después de crear el primer código interno.</p></div>{% endif %}
+  </section>
+  <p class="offer-workspace-disclaimer">Los datos de este catálogo son declarativos y no comprueban disponibilidad contractual ni ocupación real. No incluyas información personal.</p>
+</div>
+{% endblock %}

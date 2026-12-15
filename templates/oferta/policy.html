@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Política · Inteligencia de oferta{% endblock %}
+{% block breadcrumb %}INTELIGENCIA DE OFERTA / POLÍTICA{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/oferta.css' %}">{% endblock %}
+{% block content %}
+<div class="offer-workspace" id="politica-oferta">
+  {% include 'oferta/_workspace_nav.html' with current='policy' %}
+  <header class="offer-workspace-header"><div><p class="offer-kicker">CRITERIOS DE ANÁLISIS · {{ membership.institution.name|upper }}</p><h1>Política <em>institucional.</em></h1><p>Configura umbrales orientativos para revisar las hipótesis académicas. Las reglas de AKASHA no sustituyen reglamentos, decisiones oficiales ni validación de coordinación.</p></div><aside class="offer-workspace-note"><strong>Criterios documentables</strong><span>Los umbrales ayudan a detectar casos que merecen revisión; no autorizan cambios por sí mismos.</span></aside></header>
+  <section class="offer-panel offer-policy-panel" aria-labelledby="policy-title">
+    <span class="offer-section-number">01 / CRITERIOS CONFIGURABLES</span>
+    <h2 id="policy-title">Ocupación académica</h2>
+    <p>Define los porcentajes que activan observaciones sobre la ocupación agregada de grupos.</p>
+    <form method="post" class="offer-policy-form">{% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-field">{{ form.low_occupancy_pct.label_tag }}{{ form.low_occupancy_pct }}{{ form.low_occupancy_pct.errors }}</div>
+      <div class="form-field">{{ form.high_occupancy_pct.label_tag }}{{ form.high_occupancy_pct }}{{ form.high_occupancy_pct.errors }}</div>
+      <p class="offer-workspace-hint">La ocupación por debajo del umbral bajo genera una observación; superar el umbral alto impide marcar el escenario como validado preliminarmente.</p>
+      <button class="btn btn-primary" type="submit">Guardar umbrales</button>
+    </form>
+    <p class="offer-card-footnote">{% if policy.updated_by %}Último cambio: {{ policy.updated_at|date:'d/m/Y H:i' }} · {{ policy.updated_by.username }}{% else %}Valores iniciales del sistema. La institución todavía no ha establecido sus propios umbrales.{% endif %}</p>
+  </section>
+</div>
+{% endblock %}

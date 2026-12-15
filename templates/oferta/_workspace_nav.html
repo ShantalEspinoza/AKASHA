@@ -1,0 +1,8 @@
+{# Navegacion local: no modifica el panel documental ni la barra lateral global. #}
+<nav class="offer-workspace-nav" aria-label="Secciones de Inteligencia de oferta">
+  <a href="{% url 'offer_index' %}" class="offer-workspace-nav__link{% if current == 'analysis' %} is-current{% endif %}"{% if current == 'analysis' %} aria-current="page"{% endif %}><span class="offer-nav-step">01</span> Análisis</a>
+  <a href="{% url 'offer_rooms' %}" class="offer-workspace-nav__link{% if current == 'rooms' %} is-current{% endif %}"{% if current == 'rooms' %} aria-current="page"{% endif %}><span class="offer-nav-step">02</span> Aulas</a>
+  <a href="{% url 'offer_staff' %}" class="offer-workspace-nav__link{% if current == 'staff' %} is-current{% endif %}"{% if current == 'staff' %} aria-current="page"{% endif %}><span class="offer-nav-step">03</span> Docentes</a>
+  <a href="{% url 'offer_policy' %}" class="offer-workspace-nav__link{% if current == 'policy' %} is-current{% endif %}"{% if current == 'policy' %} aria-current="page"{% endif %}><span class="offer-nav-step">04</span> Política</a>
+  <a href="{% url 'offer_validation' %}" class="offer-workspace-nav__link{% if current == 'validation' %} is-current{% endif %}"{% if current == 'validation' %} aria-current="page"{% endif %}><span class="offer-nav-step">05</span> Validación</a>
+</nav>

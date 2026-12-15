@@ -1,0 +1,65 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Comparar escenarios{% endblock %}
+{% block breadcrumb %}OFERTA / ESCENARIO{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/oferta.css' %}">{% endblock %}
+{% block content %}
+<div class="offer-ui-055 offer-page-scenario">
+<a class="offer-back" href="{{ back_url }}">← Volver al análisis del periodo</a>
+<div class="offer-stage offer-stage-compact">
+  <p class="offer-kicker">ESCENARIO / {{ snapshot.period }} / {{ career|upper }}</p>
+  <h1>Escenario de <em>{{ code }}.</em></h1>
+  <p class="offer-lede">{{ title }} · {{ career }}. Compara grupos sin modificar matrículas.</p>
+</div>
+<ol class="offer-steps-inline" aria-label="Pasos para registrar un escenario">
+  <li><span>1</span> Elegir grupos</li>
+  <li><span>2</span> Previsualizar</li>
+  <li><span>3</span> Registrar</li>
+</ol>
+<div class="offer-two-col offer-scenario-layout">
+  <section class="offer-panel">
+    <span class="offer-section-number">01 — HIPÓTESIS MANUAL</span><h2>Selecciona los grupos</h2>
+    <p class="offer-inline-hint">Todos están seleccionados inicialmente.</p>
+    <form method="post">{% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      <fieldset class="offer-group-fieldset"><legend>Grupos que conservarías</legend>
+        {% for checkbox in form.retained_groups %}<div class="offer-group-option">{{ checkbox.tag }}<label for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label></div>{% endfor %}
+      </fieldset>
+      {% if form.retained_groups.errors %}<div role="alert" class="form-errors">{{ form.retained_groups.errors }}</div>{% endif %}
+      <div class="form-field">{{ form.explanation.label_tag }}{{ form.explanation }}{% if form.explanation.errors %}<div role="alert" class="form-errors">{{ form.explanation.errors }}</div>{% endif %}<small>Explica al menos una restricción que deberá revisar una persona.</small></div>
+      <fieldset class="offer-constraint-review">
+        <legend>Registro de condiciones por revisar</legend>
+        <p class="offer-inline-hint">Solo marca «verificado» cuando tengas respaldo.</p>
+        <div class="form-field">{{ form.schedule_review.label_tag }}{{ form.schedule_review }}</div>
+        <div class="form-field">{{ form.contract_review.label_tag }}{{ form.contract_review }}</div>
+        <div class="form-field">{{ form.academic_review.label_tag }}{{ form.academic_review }}</div>
+        <div class="form-field">{{ form.infrastructure_review.label_tag }}{{ form.infrastructure_review }}</div>
+      </fieldset>
+      <div class="offer-actions">
+        <button type="submit" name="intent" value="preview" class="btn btn-outline">Previsualizar alternativa</button>
+        {% if comparison and not form.errors %}<button type="submit" name="intent" value="save" class="btn btn-primary">Registrar evaluación ↗</button>{% endif %}
+      </div>
+      <p class="offer-muted">Primero previsualiza; después registra.</p>
+    </form>
+  </section>
+  <aside class="offer-panel offer-compare-panel">
+    <span class="offer-section-number">02 — DATOS DE LA CARGA</span><h2>Situación actual</h2>
+    <div class="offer-compare-item"><span>Demanda agregada</span><strong>{{ baseline.enrollment }} estudiantes</strong></div>
+    <div class="offer-compare-item"><span>Capacidad actual</span><strong>{{ baseline.current_capacity }} plazas</strong></div>
+    <div class="offer-compare-item"><span>Ocupación</span><strong>{{ baseline.occupancy_pct }} %</strong></div>
+    <div class="offer-compare-item"><span>Costo docente estimado</span><strong>Bs {{ baseline.baseline_cost|floatformat:2 }}</strong></div>
+    {% if comparison %}
+      <div class="offer-preview" aria-live="polite">
+        <span class="offer-section-number">03 — ALTERNATIVA EXPLORADA</span>
+        <div class="offer-compare-item"><span>Capacidad en la alternativa</span><strong>{{ comparison.proposed_capacity }} plazas</strong></div>
+        <div class="offer-compare-item"><span>Costo nominal alternativa</span><strong>Bs {{ comparison.proposed_cost|floatformat:2 }}</strong></div>
+        <div class="offer-compare-item"><span>Diferencia nominal (no ahorro)</span><strong>Bs {{ comparison.nominal_difference|floatformat:2 }}</strong></div>
+        <p class="offer-preview-verdict">{% if comparison.capacity_compatible %}La capacidad agregada cubriría la demanda; resta comprobar su viabilidad real.{% else %}La alternativa NO cubre la demanda agregada. No debe tratarse como factible.{% endif %}</p>
+      </div>
+    {% endif %}
+    <details class="offer-help-details"><summary>¿Qué todavía no demuestra esta alternativa?</summary>
+      <p>Capacidad suficiente no garantiza horarios compatibles ni continuidad. Revisa grupos obligatorios, docentes, aulas y evidencias antes de decidir.</p>
+    </details>
+  </aside>
+</div>
+</div>
+{% endblock %}

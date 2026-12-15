@@ -1,0 +1,44 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Validación del piloto{% endblock %}
+{% block breadcrumb %}OFERTA / VALIDACIÓN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/oferta.css' %}">{% endblock %}
+{% block content %}
+<div class="offer-workspace offer-validation">
+  {% include 'oferta/_workspace_nav.html' with current='validation' %}
+  <header class="offer-workspace-header">
+    <div>
+      <p class="offer-kicker">SEGUIMIENTO INTERNO · {{ membership.institution.name|upper }}</p>
+      <h1>Señales del <em>piloto.</em></h1>
+      <p>Consulta datos observables del uso de AKASHA para orientar pruebas con usuarios. No equivalen a validación de mercado ni demuestran por sí mismos que alguien completó una tarea.</p>
+    </div>
+    <aside class="offer-workspace-note"><strong>Alcance de los indicadores</strong><span>Estos valores proceden exclusivamente de registros de esta institución. No medimos visitas web, duración de tareas ni encuestas externas automáticamente.</span></aside>
+  </header>
+  <section class="offer-validation-metrics" aria-label="Indicadores registrados">
+    <article><span>Cargas de datos</span><strong>{{ summary.snapshots }}</strong><small>CSV importados correctamente</small></article>
+    <article><span>Escenarios</span><strong>{{ summary.assessments }}</strong><small>Hipótesis guardadas</small></article>
+    <article><span>Decisiones</span><strong>{{ summary.decisions }}</strong><small>Revisiones humanas documentadas</small></article>
+    <article><span>Valoraciones</span><strong>{{ summary.feedback }}</strong><small>Feedback interno recibido</small></article>
+    <article><span>Cuentas que respondieron</span><strong>{{ summary.respondents }}</strong><small>No necesariamente participantes distintos en un estudio</small></article>
+    <article><span>Utilidad declarada</span><strong>{% if summary.average is not None %}{{ summary.average|floatformat:1 }} / 5{% else %}—{% endif %}</strong><small>Promedio de valoraciones internas</small></article>
+  </section>
+  <section class="offer-panel offer-validation-panel" aria-labelledby="progress-title">
+    <div class="offer-validation-heading"><div><span class="offer-section-number">01 / PROGRESO REGISTRADO</span><h2 id="progress-title">Del dato a la decisión</h2></div><a class="offer-validation-export" href="{% url 'offer_validation_csv' %}">Exportar indicadores CSV ↓</a></div>
+    <p>De {{ summary.snapshots }} carga(s), {{ summary.snapshots_with_assessments }} tienen al menos un escenario y {{ summary.snapshots_with_decisions }} tienen una decisión documentada. Son conteos de registros, no conversiones de visitas o usuarios.</p>
+    <div class="offer-table-wrap"><table class="offer-table"><thead><tr><th>CARGA</th><th>PERIODO</th><th>ESCENARIOS</th><th>DECISIONES</th><th>VALORACIONES</th><th>ACCESO</th></tr></thead><tbody>
+    {% for item in rows %}<tr><td><strong>#{{ item.snapshot.pk }}</strong></td><td>{{ item.snapshot.period }}</td><td>{{ item.assessments }}</td><td>{{ item.decisions }}</td><td>{{ item.feedback }}</td><td><a href="{% url 'offer_detail' item.snapshot.pk %}">Ver carga ↗</a></td></tr>
+    {% empty %}<tr><td colspan="6">Sin cargas registradas. Puedes comenzar importando un CSV autorizado en Análisis.</td></tr>{% endfor %}
+    </tbody></table></div>
+    <p class="offer-muted">Se muestran como máximo las últimas 20 cargas. La exportación incluye los mismos indicadores y no contiene nombres ni comentarios personales.</p>
+  </section>
+  <section class="offer-validation-columns">
+    <article class="offer-panel"><span class="offer-section-number">02 / RETROALIMENTACIÓN</span><h2>Observaciones recibidas</h2><p>Comentarios voluntarios de coordinación sobre la utilidad de cada análisis. Utiliza solamente información no personal y no confundas los datos de prueba con respuestas reales.</p>
+      {% for item in observations %}<div class="offer-validation-comment"><div><strong>Carga #{{ item.snapshot_id }} · {{ item.helpfulness }}/5</strong><small>{{ item.created_at|date:'d/m/Y' }}</small></div><p>{{ item.observation|linebreaksbr }}</p></div>
+      {% empty %}<p class="offer-muted">Todavía no hay observaciones escritas.</p>{% endfor %}
+    </article>
+    <article class="offer-panel"><span class="offer-section-number">03 / EVIDENCIA EXTERNA</span><h2>Qué debe validarse con usuarios</h2><p>Para el parcial necesitas pruebas reales con personas del segmento seleccionado. AKASHA no puede inventar esa evidencia.</p>
+      <ol class="offer-validation-checklist"><li>Seleccionar 5–10 participantes adecuados para el segmento.</li><li>Asignar la misma tarea a cada participante y medir si la completa.</li><li>Registrar tiempo, dificultades y valoración en un formulario externo.</li><li>Guardar capturas y un resumen anonimizado, con consentimiento.</li><li>Priorizar cambios basados en los resultados observados.</li></ol>
+      <p class="offer-workspace-hint">Utiliza el formulario de valoración en cada detalle de carga para comentarios internos; para evaluar a personas sin cuenta, utiliza una encuesta independiente. No otorgues credenciales institucionales reales a participantes externos.</p>
+    </article>
+  </section>
+</div>
+{% endblock %}

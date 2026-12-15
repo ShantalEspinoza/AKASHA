@@ -1,0 +1,112 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Oferta {{ snapshot.period }}{% endblock %}
+{% block breadcrumb %}OFERTA / {{ snapshot.period }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/oferta.css' %}">{% endblock %}
+{% block content %}
+<div class="offer-ui-055 offer-page-detail">
+<div class="offer-compare-linkbar">
+  <a class="offer-back" href="{% url 'offer_index' %}">← Volver a cargas</a>
+  <a href="{% url 'offer_workflow' snapshot.pk %}">Revisión y decisiones ↗</a>
+  <a href="{% url 'offer_report' snapshot.pk %}">Descargar resumen CSV <span aria-hidden="true">↓</span></a>
+</div>
+<div class="offer-stage offer-stage-compact">
+  <p class="offer-kicker">FOTOGRAFÍA {{ snapshot.pk }} · {{ snapshot.period }} · {{ membership.institution.name|upper }}</p>
+  <h1>Análisis de <em>{{ snapshot.period }}.</em></h1>
+  <p class="offer-lede">Elige una asignatura para comparar grupos.</p>
+</div>
+<section class="offer-metrics" aria-label="Indicadores del conjunto importado">
+  <div><span>GRUPOS ANALIZADOS</span><strong>{{ n_groups }}</strong><small>Información agregada importada</small></div>
+  <div><span>ESTUDIANTES · REGISTROS AGREGADOS</span><strong>{{ students }}</strong><small>Suma de inscritos por grupo</small></div>
+  <div><span>OCUPACIÓN GLOBAL</span><strong>{{ occupation }}<em>%</em></strong><small>{{ capacity }} plazas en total</small></div>
+  <div><span>COSTO DOCENTE ESTIMADO</span><strong>Bs {{ total_cost|floatformat:2 }}</strong><small>No incluye otros costos operativos</small></div>
+</section>
+<details class="offer-help-details offer-clarity-help">
+  <summary>¿Cómo interpretar ocupación, capacidad y costo?</summary>
+  <p><strong>Ocupación:</strong> inscritos divididos entre plazas disponibles. <strong>Capacidad:</strong> plazas declaradas en el CSV. <strong>Costo:</strong> estimación docente, no ahorro confirmado.</p>
+  <p>Son datos de esta carga, no una comprobación de horarios, contratos o continuidad.</p>
+</details>
+<section class="offer-findings" aria-label="Señales preliminares de revisión">
+  <div class="offer-findings-title">
+    <div><span class="offer-section-number">01 — SEÑALES QUE MERECEN UNA PREGUNTA</span>
+      <h2>Señales para revisar</h2></div>
+    <p>No son decisiones automáticas.</p>
+  </div>
+  {% if findings %}
+    <div class="offer-finding-grid">
+      {% for finding in findings %}
+        <article class="offer-finding offer-finding--{{ finding.kind }}">
+          <span class="offer-finding-category">{{ finding.headline }}</span>
+          <h3>{{ finding.summary }}</h3>
+          <details class="offer-help-details offer-finding-context"><summary>¿Por qué aparece?</summary><p>{{ finding.context }}</p></details>
+          <a href="{{ finding.url }}">Estudiar alternativas <span aria-hidden="true">↗</span></a>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="offer-no-findings">No hay señales bajo estos umbrales exploratorios. Eso no significa que la oferta esté validada o carezca de riesgos.</p>
+  {% endif %}
+</section>
+{% if previous_snapshots %}
+<section class="offer-panel" aria-labelledby="compare-title" style="margin-bottom:24px">
+  <span class="offer-section-number">02 — EVOLUCIÓN ENTRE CORTES</span>
+  <h2 id="compare-title">¿Qué ha cambiado en {{ snapshot.period }}?</h2>
+  <p>Compara esta fotografía con otra carga del mismo periodo. La diferencia describe registros; no prueba por sí sola un ahorro ni una mejora.</p>
+  <form class="offer-snapshot-form" action="{% url 'offer_compare' snapshot.pk %}" method="get">
+    <label for="reference-snapshot">Selecciona una carga de referencia
+      <select name="reference" id="reference-snapshot" required>
+        <option value="">Elige un corte</option>
+        {% for previous in previous_snapshots %}<option value="{{ previous.pk }}">Carga {{ previous.pk }} · {{ previous.created_at|date:'d/m/Y H:i' }} · {{ previous.original_filename }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-outline" type="submit">Comparar cortes</button>
+  </form>
+</section>
+{% endif %}
+<section class="offer-panel offer-wide">
+  <div class="offer-panel-heading"><div><span class="offer-section-number">02 — DETECTAR DÓNDE MIRAR</span><h2>Asignaturas</h2></div><p>Cada fila conduce a un escenario; no modifica matrículas.</p></div>
+  <div class="offer-table-wrap"><table class="offer-table">
+    <thead><tr><th>CARRERA / ASIGNATURA</th><th>GRUPOS</th><th>DEMANDA / CAPACIDAD</th><th>OCUPACIÓN</th><th>COSTO ESTIMADO</th><th></th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td><strong>{{ row.name }}</strong><span>{{ row.career }} · {{ row.code }}{% if row.linked %} · Vinculado a programa{% endif %}</span></td>
+        <td>{{ row.groups }}</td><td>{{ row.students }} / {{ row.capacity }}</td>
+        <td><span class="offer-occupancy-label">{{ row.occupation }} %</span><span class="offer-meter" role="img" aria-label="Ocupación de {{ row.occupation }} por ciento"><span style="width:{{ row.occupation|stringformat:'f' }}%"></span></span></td>
+        <td>Bs {{ row.cost|floatformat:2 }}</td><td><a class="offer-table-action" href="{{ row.url }}">Explorar escenarios ↗</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<details class="offer-help-details offer-clarity-help">
+  <summary>Antes de cerrar o combinar grupos</summary>
+  <p>Revisa horarios, prerrequisitos, continuidad estudiantil, contratos, costos realmente modificables y criterios académicos. La capacidad agregada no demuestra viabilidad.</p>
+</details>
+<div class="offer-two-col">
+  <section class="offer-panel">
+    <span class="offer-section-number">02 — HISTORIAL DE HIPÓTESIS</span><h2>Escenarios guardados</h2>
+    {% for a in assessments %}
+      <div class="offer-assessment-row"><strong>{{ a.subject_code }} · {{ a.career }}</strong><small>{{ a.created_at|date:'d/m/Y H:i' }} · {{ a.created_by.username }}</small>
+      <p>{% if a.capacity_compatible %}Capacidad teórica suficiente{% else %}Capacidad insuficiente{% endif %} · Bs {{ a.baseline_cost_bs|floatformat:2 }} → Bs {{ a.proposed_cost_bs|floatformat:2 }}</p>
+      <details class="offer-help-details">
+        <summary>Ver restricciones y justificación</summary>
+        <div class="offer-review-checks">{% for label, status in a.constraint_summary %}<span>{{ label }}: {{ status }}</span>{% endfor %}</div>
+        <p class="offer-muted">Son declaraciones del evaluador, no verificaciones independientes.</p>
+        <blockquote>{{ a.explanation }}</blockquote>
+      </details>
+      <p><a class="offer-inline-link" href="{% url 'offer_evaluation' snapshot.pk a.pk %}">Evidencias, viabilidad y decisión ↗</a></p></div>
+    {% empty %}<p class="offer-muted">Todavía no se han registrado escenarios para esta carga.</p>{% endfor %}
+  </section>
+  <section class="offer-panel">
+    <span class="offer-section-number">03 — APRENDIZAJE DEL PILOTO</span><h2>¿Qué información falta?</h2>
+    <p>Tu experiencia ayuda a mejorar el módulo.</p>
+    <form method="post" action="{% url 'offer_feedback' snapshot.pk %}">{% csrf_token %}
+      <div class="form-field">{{ feedback_form.helpfulness.label_tag }}{{ feedback_form.helpfulness }}</div>
+      <div class="form-field">{{ feedback_form.observation.label_tag }}{{ feedback_form.observation }}</div>
+      <button type="submit" class="btn btn-outline">Registrar valoración</button>
+    </form>
+    <p class="offer-muted">{{ feedback_count }} respuesta(s) registradas en esta carga. No publicamos respuestas personales en este panel.</p>
+  </section>
+</div>
+<div class="offer-provenance">PROCEDENCIA · CSV SHA-256: <code>{{ snapshot.source_sha256 }}</code> · CARGA {{ snapshot.created_at|date:'d/m/Y H:i' }} · Los datos originales no se reemplazan.</div>
+</div>
+{% endblock %}
