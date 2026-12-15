@@ -1,0 +1,12 @@
+/* AKASHA 0.2.1: visibilidad de contraseña accesible; no modifica la autenticación. */
+.auth-password-control {position:relative;}
+.auth-password-control #id_password {padding-right:112px;min-height:45px;}
+.auth-reveal {position:absolute;right:7px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;border:0;border-left:1px solid #e3dce5;background:#fffefa;color:#564762;padding:6px 8px 6px 11px;font-size:12px;font-weight:650;cursor:pointer;border-radius:0 6px 6px 0;min-height:29px;}
+.auth-reveal:hover {background:#f5eff9;color:#3c2851;}
+.auth-reveal:disabled {opacity:0;pointer-events:none;}
+.auth-reveal:focus-visible {outline:2px solid #8364ab;outline-offset:2px;}
+.auth-eye-icon {height:17px;width:17px;flex:0 0 17px;}
+.auth-eye-slash {display:none;}
+.auth-reveal.is-visible .auth-eye-slash {display:block;}
+.auth-caps-warning {margin:8px 0 0 !important;color:#825529;font-size:12px;}
+[hidden] {display:none !important;}

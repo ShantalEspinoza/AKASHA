@@ -1,0 +1,4 @@
+evidencias/_runs/
+__pycache__/
+*.py[cod]
+.venv/

@@ -10,5 +10,6 @@ urlpatterns = [
         name="login",
     ),
     path("salir/", auth_views.LogoutView.as_view(), name="logout"),
+    path("oferta/", include("oferta.urls")),
     path("", include("academia.urls")),
 ]

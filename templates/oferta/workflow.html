@@ -1,0 +1,50 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Revisión institucional de oferta{% endblock %}
+{% block breadcrumb %}OFERTA / REVISIÓN{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/oferta.css' %}">{% endblock %}
+{% block content %}
+<div class="offer-ui-055 offer-page-workflow">
+<div class="offer-compare-linkbar">
+  <a class="offer-back" href="{% url 'offer_detail' snapshot.pk %}">← Volver al análisis</a>
+  <a href="{% url 'offer_policy' %}">Umbrales institucionales ↗</a>
+  <a href="{% url 'offer_rooms' %}">Catálogo de aulas ↗</a>
+  <a href="{% url 'offer_decision_report' snapshot.pk %}">Exportar decisiones CSV ↓</a>
+</div>
+<div class="offer-stage offer-stage-compact">
+  <p class="offer-kicker">REVISIÓN INSTITUCIONAL · {{ membership.institution.name|upper }} · {{ snapshot.period }}</p>
+  <h1>Revisión de <em>escenarios.</em></h1>
+  <p class="offer-lede">Consulta las condiciones antes de decidir.</p>
+</div>
+<section class="offer-panel offer-wide">
+  <span class="offer-section-number">01 — POLÍTICA VIGENTE</span>
+  <h2>Umbrales de revisión</h2>
+  <p><strong>{{ policy.low_occupancy_pct }} %</strong> alerta de ocupación baja · <strong>{{ policy.high_occupancy_pct }} %</strong> límite alto</p>
+  <details class="offer-help-details"><summary>¿Cómo se aplican los criterios?</summary>
+    <p>Son umbrales orientativos. Revisa también horarios, contratos, continuidad e infraestructura. No sustituyen la normativa institucional; las decisiones anteriores conservan su evaluación histórica.</p>
+  </details>
+</section>
+<section class="offer-panel offer-wide" style="margin-top:20px">
+  <span class="offer-section-number">02 — ESCENARIOS A REVISAR</span>
+  <h2>Evaluaciones registradas</h2>
+  <p class="offer-next-inline">Selecciona «Revisar» para continuar.</p>
+  {% if assessments %}
+  <div class="offer-table-wrap"><table class="offer-table">
+    <thead><tr><th>EVALUACIÓN</th><th>CAPACIDAD</th><th>REFERENCIAS</th><th>ÚLTIMA DECISIÓN</th><th>ACCIÓN</th></tr></thead>
+    <tbody>
+      {% for a in assessments %}
+      <tr>
+        <td><strong>{{ a.subject_code }}</strong><span>{{ a.career }} · {{ a.created_at|date:'d/m/Y H:i' }}</span></td>
+        <td>{% if a.capacity_compatible %}Suficiente en el agregado{% else %}Insuficiente{% endif %}<br>{{ a.enrollment }} / {{ a.proposed_capacity }}</td>
+        <td>{{ a.evidence_total }} registrada(s)</td>
+        <td>{% if a.latest_decision %}{{ a.latest_decision.get_result_display }}{% else %}Pendiente de decisión{% endif %}</td>
+        <td><a class="offer-inline-link" href="{% url 'offer_evaluation' snapshot.pk a.pk %}">Revisar ↗</a><br><a class="offer-inline-link" href="{% url 'offer_room_plan' snapshot.pk a.pk %}">Planificar aulas ↗</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+    <div class="offer-empty"><strong>Todavía no hay escenarios registrados.</strong><p>Regresa al análisis de la carga, abre una asignatura y registra una hipótesis para evaluarla aquí.</p></div>
+  {% endif %}
+</section>
+</div>
+{% endblock %}

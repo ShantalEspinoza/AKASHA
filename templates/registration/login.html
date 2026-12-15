@@ -1,6 +1,6 @@
 {% load static %}
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Acceso · AKASHA</title><link rel="stylesheet" href="{% static 'css/site.css' %}"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Acceso · AKASHA</title><link rel="stylesheet" href="{% static 'css/site.css' %}"><link rel="stylesheet" href="{% static 'css/acceso.css' %}"><script src="{% static 'js/acceso.js' %}" defer></script></head>
 <body class="auth-page"><a class="skip-link" href="#main">Ir al contenido</a>
   <main id="main" class="auth-layout">
     <section class="auth-visual" aria-label="Presentación de AKASHA">
@@ -15,7 +15,18 @@
       <span class="eyebrow eyebrow--dark">BIENVENIDA / BIENVENIDO</span><h2>Accede a tu espacio.</h2><p>Utiliza una de las cuentas de demostración creadas con <code>seed_demo</code>.</p>
       {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
       <label for="id_username">Usuario</label>{{ form.username }}
-      <label for="id_password">Contraseña</label>{{ form.password }}
+      <label for="id_password">Contraseña</label>
+      <div class="auth-password-control">
+        {{ form.password }}
+        <button type="button" class="auth-reveal" id="toggle-password" aria-controls="id_password" aria-pressed="false" aria-label="Mostrar contraseña" disabled>
+          <svg class="auth-eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/>
+            <path class="auth-eye-slash" d="M4 20 20 4"/>
+          </svg>
+          <span class="auth-reveal-label">Mostrar</span>
+        </button>
+      </div>
+      <p id="auth-caps-warning" class="auth-caps-warning" role="status" aria-live="polite" hidden>Bloq Mayús activado: revisa las mayúsculas.</p>
       <input type="hidden" name="next" value="{{ next }}">
       <button class="btn btn-primary btn-full" type="submit">Entrar a AKASHA <span aria-hidden="true">↗</span></button>
       <p class="auth-disclaimer">Prototipo académico. No utilizar información institucional confidencial.</p>

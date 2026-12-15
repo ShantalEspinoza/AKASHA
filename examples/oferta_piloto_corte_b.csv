@@ -1,0 +1,7 @@
+﻿periodo,carrera,codigo,asignatura,grupo,inscritos,capacidad,costo_docente_bs
+2027-1,Ingeniería de Sistemas,PRO101,Programación I,A,14,18,2400.00
+2027-1,Ingeniería de Sistemas,PRO101,Programación I,B,13,18,2400.00
+2027-1,Ingeniería de Sistemas,PRO101,Programación I,C,9,18,2400.00
+2027-1,Ingeniería de Sistemas,BAS201,Bases de Datos,A,19,25,3100.00
+2027-1,Ingeniería de Sistemas,BAS201,Bases de Datos,B,21,25,3100.00
+2027-1,Ingeniería de Sistemas,EST110,Estadística Aplicada,A,16,25,2800.00

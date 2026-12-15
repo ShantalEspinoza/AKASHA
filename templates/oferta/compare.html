@@ -1,0 +1,59 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Comparación de cargas · {{ snapshot.period }}{% endblock %}
+{% block breadcrumb %}OFERTA / COMPARAR CORTES{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/oferta.css' %}">{% endblock %}
+{% block content %}
+<a class="offer-back" href="{% url 'offer_detail' snapshot.pk %}">← Volver al análisis de la carga {{ snapshot.pk }}</a>
+<div class="offer-stage offer-stage-compact">
+  <p class="offer-kicker">AKASHA / COMPARACIÓN DE FOTOGRAFÍAS · {{ snapshot.period }}</p>
+  <h1>Dos cortes.<br><em>Una evolución visible.</em></h1>
+  <p class="offer-lede">La comparación identifica diferencias entre registros del mismo periodo. No atribuye causas, certifica la calidad de los datos ni propone cerrar grupos.</p>
+</div>
+<section class="offer-panel" aria-labelledby="cuts-title">
+  <span class="offer-section-number">01 — ORIGEN DE LA COMPARACIÓN</span>
+  <h2 id="cuts-title">Qué estamos comparando</h2>
+  <div class="offer-diff-head" style="margin-top:20px">
+    <div><span>REFERENCIA · CORTE ANTERIOR</span>
+      <strong>Carga {{ previous.pk }} · {{ previous.period }}</strong>
+      <small>{{ previous.created_at|date:'d/m/Y H:i' }} · {{ previous.original_filename }}</small>
+      <small>SHA-256: <code>{{ previous.source_sha256|slice:':14' }}…</code></small>
+    </div>
+    <div><span>CORTE A EVALUAR</span>
+      <strong>Carga {{ snapshot.pk }} · {{ snapshot.period }}</strong>
+      <small>{{ snapshot.created_at|date:'d/m/Y H:i' }} · {{ snapshot.original_filename }}</small>
+      <small>SHA-256: <code>{{ snapshot.source_sha256|slice:':14' }}…</code></small>
+    </div>
+  </div>
+  <div class="offer-diff-metrics" aria-label="Resumen de variaciones">
+    <div><span>ASIGNATURAS CON VARIACIONES</span><strong>{{ totals.changed }}</strong></div>
+    <div><span>NUEVAS EN ESTE CORTE</span><strong>{{ totals.added }}</strong></div>
+    <div><span>NO PRESENTES EN ESTE CORTE</span><strong>{{ totals.removed }}</strong></div>
+    <div><span>SIN CAMBIOS EN LOS AGREGADOS</span><strong>{{ totals.unchanged }}</strong></div>
+  </div>
+  <p class="offer-diff-note">Una asignatura ausente en un corte podría indicar un cambio de alcance o un archivo incompleto. Un aumento o reducción de costos estimados <strong>no es por sí mismo una ganancia o pérdida real</strong>. Comprueba que ambos CSV representan cortes comparables antes de interpretar las diferencias.</p>
+</section>
+<section class="offer-panel offer-wide" style="margin-top:22px" aria-labelledby="diff-title">
+  <div class="offer-panel-heading"><div><span class="offer-section-number">02 — CAMBIOS OBSERVADOS</span><h2 id="diff-title">Variación por asignatura</h2></div>
+    <p>Valores mostrados como <strong>referencia → corte actual</strong>.</p></div>
+  <div class="offer-table-wrap"><table class="offer-table offer-diff-data">
+    <thead><tr><th>CARRERA / ASIGNATURA</th><th>ESTADO</th><th>GRUPOS</th><th>INSCRITOS</th><th>CAPACIDAD</th><th>OCUPACIÓN</th><th>COSTO DOCENTE EST.</th><th>CAMBIO COSTO</th></tr></thead>
+    <tbody>{% for change in differences %}
+      <tr>
+        <td><strong>{{ change.name }}</strong><small>{% if change.current %}{{ change.current.career }} · {{ change.current.code }}{% else %}{{ change.previous.career }} · {{ change.previous.code }}{% endif %}</small></td>
+        <td>{% if change.kind == 'modified' %}Variación{% elif change.kind == 'added' %}Nueva en corte{% elif change.kind == 'removed' %}Ausente en corte{% else %}Sin cambio{% endif %}</td>
+        <td>{{ change.previous.groups|default:'—' }} → {{ change.current.groups|default:'—' }}</td>
+        <td>{{ change.previous.students|default:'—' }} → {{ change.current.students|default:'—' }}</td>
+        <td>{{ change.previous.capacity|default:'—' }} → {{ change.current.capacity|default:'—' }}</td>
+        <td>{% if change.previous %}{{ change.previous.occupation }}%{% else %}—{% endif %} → {% if change.current %}{{ change.current.occupation }}%{% else %}—{% endif %}</td>
+        <td>{% if change.previous %}Bs {{ change.previous.cost|floatformat:2 }}{% else %}—{% endif %} → {% if change.current %}Bs {{ change.current.cost|floatformat:2 }}{% else %}—{% endif %}</td>
+        <td>Bs {{ change.cost_change|floatformat:2 }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="8">No se encontraron asignaturas en los conjuntos comparados.</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="offer-annotation" style="margin-top:20px"><div class="offer-annotation-icon" aria-hidden="true">i</div>
+  <div><strong>Una diferencia no es una decisión.</strong><p>Para decidir si conviene reorganizar grupos es necesario validar demanda, horarios, contratos docentes, continuidad, oferta oficial y costos realmente evitables. AKASHA conserva ambos cortes sin modificar el registro original.</p></div>
+</section>
+{% endblock %}

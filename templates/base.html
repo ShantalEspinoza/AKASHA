@@ -7,6 +7,7 @@
   <meta name="description" content="AKASHA, prototipo de operaciones documentales académicas">
   <title>{% block title %}AKASHA{% endblock %} · Academic Operations</title>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% block extra_css %}{% endblock %}
 </head>
 <body>
   <a class="skip-link" href="#main">Ir al contenido principal</a>
@@ -19,13 +20,19 @@
       <div class="sidebar-section">ESPACIO DE TRABAJO</div>
       <nav class="side-nav">
         <a href="{% url 'home' %}" class="side-link"> <span class="nav-icon">◫</span> Vista general</a>
+        {% if membership and membership.role == 'coordinator' %}
+          <a href="{% url 'offer_index' %}" class="side-link{% if '/oferta/' in request.path %} is-active{% endif %}"{% if '/oferta/' in request.path %} aria-current="page"{% endif %}>
+            <span class="nav-icon offer-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M13 9h4M13 13h4M13 17h3"/></svg></span>
+            Inteligencia de oferta
+          </a>
+        {% endif %}
         {% if membership and membership.role == 'teacher' %}
           <a href="{% url 'upload' %}" class="side-link"><span class="nav-icon">↥</span> Importar programa</a>
         {% endif %}
       </nav>
       <div class="sidebar-bottom">
-        <span class="environment-label">ENTORNO DE DEMOSTRACIÓN</span>
-        <p>Datos ficticios · Sin integración LMS</p>
+        <span class="environment-label">ENTORNO PILOTO</span>
+        <p>Datos ficticios o agregados autorizados · Sin LMS conectado</p>
         {% if request.user.is_authenticated %}
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
@@ -47,7 +54,7 @@
         {% endif %}
         {% block content %}{% endblock %}
       </main>
-      <footer class="page-footer">AKASHA 0.1 <span aria-hidden="true">·</span> Prototype / Academic memory, made useful</footer>
+      <footer class="page-footer">AKASHA · Entorno piloto <span aria-hidden="true">·</span> Análisis para revisión humana</footer>
     </div>
   </div>
 </body>

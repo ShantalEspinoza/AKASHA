@@ -1,0 +1,23 @@
+warning: in the working copy of 'templates/base.html', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/templates/base.html b/templates/base.html[m
+[1mindex 107f407..96f431b 100644[m
+[1m--- a/templates/base.html[m
+[1m+++ b/templates/base.html[m
+[36m@@ -7,6 +7,7 @@[m
+   <meta name="description" content="AKASHA, prototipo de operaciones documentales académicas">[m
+   <title>{% block title %}AKASHA{% endblock %} · Academic Operations</title>[m
+   <link rel="stylesheet" href="{% static 'css/site.css' %}">[m
+[32m+[m[32m  {% block extra_css %}{% endblock %}[m
+ </head>[m
+ <body>[m
+   <a class="skip-link" href="#main">Ir al contenido principal</a>[m
+[36m@@ -19,6 +20,9 @@[m
+       <div class="sidebar-section">ESPACIO DE TRABAJO</div>[m
+       <nav class="side-nav">[m
+         <a href="{% url 'home' %}" class="side-link"> <span class="nav-icon">◫</span> Vista general</a>[m
+[32m+[m[32m        {% if membership and membership.role == 'coordinator' %}[m
+[32m+[m[32m          <a href="{% url 'offer_index' %}" class="side-link"><span class="nav-icon">â—·</span> Inteligencia de oferta</a>[m
+[32m+[m[32m        {% endif %}[m
+         {% if membership and membership.role == 'teacher' %}[m
+           <a href="{% url 'upload' %}" class="side-link"><span class="nav-icon">↥</span> Importar programa</a>[m
+         {% endif %}[m

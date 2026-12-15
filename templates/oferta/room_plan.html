@@ -1,0 +1,105 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Borrador de aulas y horarios{% endblock %}
+{% block breadcrumb %}OFERTA / PLANIFICACIÓN DE AULAS{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/oferta.css' %}">{% endblock %}
+{% block content %}
+<div class="offer-compare-linkbar">
+  <a class="offer-back" href="{% url 'offer_evaluation' snapshot.pk assessment.pk %}">← Volver a evaluación</a>
+  <a href="{% url 'offer_rooms' %}">Gestionar aulas ↗</a>
+  <a href="{% url 'offer_staff' %}">Disponibilidad docente ↗</a>
+  <a href="{% url 'offer_room_plan_csv' snapshot.pk assessment.pk %}">Exportar propuesta CSV ↓</a>
+</div>
+<div class="offer-stage offer-stage-compact">
+  <p class="offer-kicker">BORRADOR ACADÉMICO · EVALUACIÓN #{{ assessment.pk }} · {{ membership.institution.name|upper }}</p>
+  <h1>Distribuir espacios <em>antes de decidir.</em></h1>
+  <p class="offer-lede">Asigna aulas y franjas semanales a los grupos conservados de {{ assessment.subject_code }} ({{ snapshot.period }}). Se buscan conflictos dentro de esta hipótesis; no se realizan reservas institucionales.</p>
+</div>
+<div class="offer-two-col offer-workflow-columns">
+  <section class="offer-panel">
+    <span class="offer-section-number">01 — COMPROBACIÓN DEL BORRADOR</span>
+    <h2>{% if report.ready %}Sin cruces internos detectados{% else %}Hay condiciones pendientes{% endif %}</h2>
+    <p><strong>{{ report.planned_groups }}/{{ report.required_groups }}</strong> grupos cubiertos con al menos una franja · {{ report.active_slots }} franja(s).</p>
+    <h3>Cobertura docente declarada</h3>
+    <p><strong>{{ staff_report.covered_slots }}/{{ staff_report.total_slots }}</strong> franjas con recurso docente y disponibilidad compatibles con {{ snapshot.period }}.</p>
+    {% if staff_report.ready %}<p class="offer-positive">No se observan conflictos docentes dentro de este borrador (sin confirmar contratos ni calendario oficial).</p>
+    {% else %}<ul class="offer-workflow-issues">{% for item in staff_report.issues %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+    {% for note in staff_report.notes %}<p class="offer-muted">{{ note }}</p>{% endfor %}
+    {% if report.issues %}<ul class="offer-workflow-issues">{% for item in report.issues %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% else %}<p class="offer-positive">El borrador cubre los grupos retenidos sin cruces internos. Aún hace falta verificar disponibilidad institucional real.</p>{% endif %}
+    {% for item in report.notes %}<p class="offer-muted">{{ item }}</p>{% endfor %}
+  </section>
+  <section class="offer-panel">
+    <span class="offer-section-number">02 — AÑADIR FRANJA</span>
+    <h2>Proponer aula y horario</h2>
+    {% if rooms_count == 0 %}<p>Primero registra un aula en el <a class="offer-inline-link" href="{% url 'offer_rooms' %}">catálogo institucional</a>.</p>{% endif %}
+    <form method="post" novalidate>{% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-field">{{ form.group.label_tag }}{{ form.group }}{{ form.group.errors }}</div>
+      <div class="form-field">{{ form.room.label_tag }}{{ form.room }}{{ form.room.errors }}</div>
+      <div class="form-field">{{ form.weekday.label_tag }}{{ form.weekday }}{{ form.weekday.errors }}</div>
+      <div class="offer-room-times">
+        <div class="form-field">{{ form.start_time.label_tag }}{{ form.start_time }}{{ form.start_time.errors }}</div>
+        <div class="form-field">{{ form.end_time.label_tag }}{{ form.end_time }}{{ form.end_time.errors }}</div>
+      </div>
+      <button type="submit" class="btn btn-primary">Agregar franja al borrador</button>
+    </form>
+    <p class="offer-muted">La hora final no puede coincidir con la inicial. El sistema rechaza cruces del mismo grupo o de la misma aula dentro de esta evaluación.</p>
+  </section>
+</div>
+<section class="offer-panel offer-wide offer-room-schedule">
+  <div class="offer-panel-heading"><div><span class="offer-section-number">03 — FRANJAS ACTUALES</span><h2>Plan semanal propuesto</h2></div><p>Las franjas del borrador no afectan otros escenarios ni el calendario real.</p></div>
+  <div class="offer-table-wrap"><table class="offer-table">
+    <thead><tr><th>GRUPO</th><th>AULA</th><th>DÍA</th><th>HORARIO</th><th>PLAZAS</th><th>ACCIÓN</th></tr></thead>
+    <tbody>
+    {% for slot in slots %}
+      <tr>
+        <td><strong>{{ slot.group.subject_code }} · {{ slot.group.section }}</strong><span>{{ slot.group.students }} inscritos</span></td>
+        <td>{{ slot.room.code }}</td><td>{{ slot.get_weekday_display }}</td>
+        <td>{{ slot.start_time|time:'H:i' }}–{{ slot.end_time|time:'H:i' }}</td>
+        <td>{{ slot.room.capacity }}</td>
+        <td><form method="post" action="{% url 'offer_cancel_slot' snapshot.pk assessment.pk slot.pk %}" class="offer-inline-form">
+          {% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> Confirmar</label>
+          <button class="btn btn-outline" type="submit">Retirar franja</button>
+        </form></td>
+      </tr>
+    {% empty %}<tr><td colspan="6">Todavía no se han propuesto franjas. Usa el formulario anterior.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<section class="offer-panel offer-wide offer-room-schedule">
+  <span class="offer-section-number">04 — COBERTURA DOCENTE</span>
+  <h2>Asignar recursos al borrador</h2>
+  <p>Registra primero códigos docentes y disponibilidades declaradas para <strong>{{ snapshot.period }}</strong>. Aquí no se almacenan nombres, contratos ni datos personales.</p>
+  <p><a class="offer-inline-link" href="{% url 'offer_staff' %}">Gestionar recursos y disponibilidades ↗</a></p>
+  <div class="offer-table-wrap"><table class="offer-table">
+  <thead><tr><th>GRUPO / FRANJA</th><th>RECURSO DOCENTE</th><th>ASIGNAR O RETIRAR</th></tr></thead><tbody>
+  {% for slot in slots %}<tr>
+    <td><strong>{{ slot.group.subject_code }} · {{ slot.group.section }}</strong><span>{{ slot.get_weekday_display }} {{ slot.start_time|time:'H:i' }}–{{ slot.end_time|time:'H:i' }}</span></td>
+    <td>{% if slot.current_teacher %}{{ slot.current_teacher.instructor.code }}{% else %}No asignado{% endif %}</td>
+    <td>{% if slot.current_teacher %}
+      <form method="post" action="{% url 'offer_staff_unassign' snapshot.pk assessment.pk slot.pk slot.current_teacher.pk %}" class="offer-inline-form">
+      {% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> Confirmar</label>
+      <button type="submit" class="btn btn-outline">Retirar recurso</button></form>
+    {% else %}
+      <form method="post" action="{% url 'offer_staff_assign' snapshot.pk assessment.pk slot.pk %}" class="offer-inline-form">{% csrf_token %}
+        <label for="instructor-{{ slot.pk }}">Recurso</label>
+        <select name="instructor" id="instructor-{{ slot.pk }}" required>
+          <option value="">Selecciona un recurso</option>
+          {% for instructor in instructors %}<option value="{{ instructor.pk }}">{{ instructor.code }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn btn-outline">Asignar</button>
+      </form>
+    {% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="3">Registra primero una franja de aula.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% if cancelled_slots %}
+<section class="offer-panel offer-wide offer-room-history">
+  <span class="offer-section-number">05 — TRAZABILIDAD</span>
+  <h2>Franjas retiradas (últimas 20)</h2>
+  {% for slot in cancelled_slots %}
+    <p><strong>{{ slot.group.subject_code }} · {{ slot.group.section }}</strong> · {{ slot.room.code }} · {{ slot.get_weekday_display }} {{ slot.start_time|time:'H:i' }}–{{ slot.end_time|time:'H:i' }} · retirada por {{ slot.cancelled_by.username }} el {{ slot.cancelled_at|date:'d/m/Y H:i' }}</p>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}
