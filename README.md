@@ -65,6 +65,15 @@ Este comando resume registros internos, pero no sustituye una validación de usa
 | `examples/` | Archivos para pruebas y demostraciones |
 | `docs/` | Documentación técnica y de desarrollo |
 
+## Documentacion tecnica
+
+- [Arquitectura y modelo de datos](docs/ARQUITECTURA.md)
+- [Pruebas, aceptacion y cobertura](docs/PRUEBAS.md)
+- [Trazabilidad de requisitos](docs/TRAZABILIDAD.md)
+- [Decision de arquitectura ADR-001](docs/ADR-001_MONOLITO_MODULAR.md)
+- [Seguridad y riesgos](docs/SEGURIDAD_Y_RIESGOS.md)
+- [Operacion y recuperacion](docs/OPERACION_Y_RECUPERACION.md)
+
 ## Seguridad y alcance
 
 AKASHA es un **MVP en desarrollo**. `runserver` se utiliza solo para pruebas locales; no es una configuración de producción. Evitar subir `.env`, `db.sqlite3`, `.venv/`, contraseñas y datos académicos personales o institucionales sin autorización.
