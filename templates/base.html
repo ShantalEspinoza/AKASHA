@@ -8,6 +8,7 @@
   <title>{% block title %}AKASHA{% endblock %} · Academic Operations</title>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {% block extra_css %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/akasha_refinement.css' %}">
 </head>
 <body>
   <a class="skip-link" href="#main">Ir al contenido principal</a>
@@ -19,7 +20,7 @@
       </a>
       <div class="sidebar-section">ESPACIO DE TRABAJO</div>
       <nav class="side-nav">
-        <a href="{% url 'home' %}" class="side-link"> <span class="nav-icon">◫</span> Vista general</a>
+        <a href="{% url 'home' %}" class="side-link{% if request.path == '/' %} is-active{% endif %}"{% if request.path == '/' %} aria-current="page"{% endif %}> <span class="nav-icon">◫</span> Vista general</a>
         {% if membership and membership.role == 'coordinator' %}
           <a href="{% url 'offer_index' %}" class="side-link{% if '/oferta/' in request.path %} is-active{% endif %}"{% if '/oferta/' in request.path %} aria-current="page"{% endif %}>
             <span class="nav-icon offer-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M13 9h4M13 13h4M13 17h3"/></svg></span>
@@ -27,7 +28,10 @@
           </a>
         {% endif %}
         {% if membership and membership.role == 'teacher' %}
-          <a href="{% url 'upload' %}" class="side-link"><span class="nav-icon">↥</span> Importar programa</a>
+          <a href="{% url 'upload' %}" class="side-link{% if request.path == '/importar/' %} is-active{% endif %}"{% if request.path == '/importar/' %} aria-current="page"{% endif %}>
+            <span class="nav-icon teacher-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>
+            Importar programa
+          </a>
         {% endif %}
       </nav>
       <div class="sidebar-bottom">

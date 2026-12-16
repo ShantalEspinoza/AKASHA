@@ -1,0 +1,14 @@
+[run]
+branch = True
+source =
+    academia
+    oferta
+omit =
+    */migrations/*
+    */tests/*
+    */__init__.py
+
+[report]
+show_missing = True
+precision = 1
+skip_empty = True

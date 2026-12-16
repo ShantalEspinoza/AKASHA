@@ -1,22 +1,68 @@
-{% extends 'base.html' %}
-{% block title %}Importar documento{% endblock %}
-{% block breadcrumb %}IMPORTAR DOCUMENTO{% endblock %}
+{% extends 'base.html' %}{% load static %}
+{% block title %}Importar programa{% endblock %}
+{% block breadcrumb %}DOCUMENTOS / IMPORTAR{% endblock %}
 {% block content %}
-<div class="page-heading"><div><span class="eyebrow eyebrow--dark">FLUJO / 01 — INGESTA</span><h1>Comienza con <em>lo que ya existe.</em></h1><p>El documento original no se almacena. AKASHA extrae campos identificados por etiquetas y te permite revisarlos antes de presentar el programa.</p></div></div>
-<div class="form-layout"><section class="workspace-card form-card"><div class="section-head"><div><span class="eyebrow eyebrow--dark">DOCUMENTO DE ORIGEN</span><h2>Importar programa</h2></div><span class="step-tag">PASO 1 DE 3</span></div>
-<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
-  {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
-  <div class="form-field"><label for="{{ form.document.id_for_label }}">{{ form.document.label }}</label>{{ form.document }}{% for error in form.document.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}<small>{{ form.document.help_text }}</small></div>
-  <div class="form-grid"><div class="form-field"><label for="{{ form.fallback_code.id_for_label }}">{{ form.fallback_code.label }}</label>{{ form.fallback_code }}{% for error in form.fallback_code.errors %}<span class="field-error">{{ error }}</span>{% endfor %}<small>{{ form.fallback_code.help_text }}</small></div>
-  <div class="form-field"><label for="{{ form.fallback_title.id_for_label }}">{{ form.fallback_title.label }}</label>{{ form.fallback_title }}{% for error in form.fallback_title.errors %}<span class="field-error">{{ error }}</span>{% endfor %}<small>{{ form.fallback_title.help_text }}</small></div></div>
-  <div class="form-actions"><a class="btn btn-ghost" href="{% url 'home' %}">Cancelar</a><button type="submit" class="btn btn-primary">Extraer y revisar <span aria-hidden="true">↗</span></button></div>
-</form></section>
-<aside class="information-panel"><span class="eyebrow">ANTES DE EMPEZAR</span><h3>¿Qué puede reconocer?</h3><p>Esta versión acepta DOCX con etiquetas de sección. Por ejemplo:</p>
-<pre>Código: PRO101
-Asignatura: Programación I
-Objetivo general: ...
-Unidad 1: Introducción
-Unidad 2: Algoritmos
-Bibliografía: ...</pre>
-<p>Admite párrafos y tablas simples de dos columnas. No interpreta automáticamente archivos con formatos arbitrarios, PDF, imágenes o sílabos complejos.</p><hr><p class="panel-small">Para probar el flujo, usa <code>examples/programa_demo.docx</code> incluido en el proyecto.</p></aside></div>
+<div class="teacher-import">
+  <header class="teacher-import-heading">
+    <span class="eyebrow eyebrow--dark">GESTIÓN DOCUMENTAL · NUEVO PROGRAMA</span>
+    <h1>Importar <em>programa.</em></h1>
+    <p>Selecciona un documento Word. AKASHA extraerá sus datos para que puedas revisarlos antes de presentarlo.</p>
+  </header>
+
+  <ol class="teacher-import-steps" aria-label="Etapas del proceso">
+    <li aria-current="step"><span aria-hidden="true">01</span><strong>Importar</strong></li>
+    <li><span aria-hidden="true">02</span><strong>Revisar</strong></li>
+    <li><span aria-hidden="true">03</span><strong>Presentar</strong></li>
+  </ol>
+
+  <div class="teacher-import-layout">
+    <section class="workspace-card teacher-import-card" aria-labelledby="teacher-upload-title">
+      <div class="section-head">
+        <div><span class="eyebrow eyebrow--dark">01 / ARCHIVO DE ORIGEN</span><h2 id="teacher-upload-title">Selecciona tu documento</h2></div>
+        <span class="teacher-import-step-label">Paso 1 de 3</span>
+      </div>
+      <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-field teacher-import-file-field">
+          <div class="teacher-import-dropzone">
+            <span class="teacher-import-file-symbol" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M13.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9.5L13.5 3Z"/><path d="M13 3v7h7M12 17v-5m-2 2 2-2 2 2"/></svg>
+            </span>
+            <label for="{{ form.document.id_for_label }}">Archivo Word (.docx)</label>
+            <p class="teacher-import-file-requirements">Hasta 2 MB · Documento con etiquetas reconocibles</p>
+            {{ form.document }}
+            <output id="teacher-selected-file" class="teacher-import-file-name" aria-live="polite">Ningún archivo seleccionado</output>
+          </div>
+          {% for error in form.document.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}
+        </div>
+        <details class="teacher-import-optional" {% if form.fallback_code.errors or form.fallback_title.errors %}open{% endif %}>
+          <summary>¿Faltan el código o el nombre de la asignatura?</summary>
+          <p>Completa estos datos únicamente si el Word no los incluye.</p>
+          <div class="form-grid">
+            <div class="form-field"><label for="{{ form.fallback_code.id_for_label }}">{{ form.fallback_code.label }}</label>{{ form.fallback_code }}{% for error in form.fallback_code.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}</div>
+            <div class="form-field"><label for="{{ form.fallback_title.id_for_label }}">{{ form.fallback_title.label }}</label>{{ form.fallback_title }}{% for error in form.fallback_title.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}</div>
+          </div>
+        </details>
+        <div class="form-actions teacher-import-actions">
+          <a class="btn btn-ghost" href="{% url 'home' %}">Volver</a>
+          <button type="submit" class="btn btn-primary">Extraer y revisar <span aria-hidden="true">↗</span></button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="teacher-import-help" aria-labelledby="teacher-import-help-title">
+      <span class="eyebrow eyebrow--dark">GUÍA RÁPIDA</span>
+      <h2 id="teacher-import-help-title">Prepara el documento</h2>
+      <p>AKASHA identifica secciones del Word mediante etiquetas sencillas.</p>
+      <div class="teacher-import-example"><span>Ejemplo de contenido</span><code>Código: PRO101<br>Asignatura: Programación I<br>Objetivo general: ...<br>Unidad 1: Introducción<br>Bibliografía: ...</code></div>
+      <details class="teacher-import-more"><summary>¿Qué formatos se admiten?</summary>
+        <p>Archivos .docx con etiquetas y tablas simples de dos columnas. No procesa PDF, imágenes ni cualquier diseño de sílabo de forma automática.</p>
+        <p>Puedes practicar con el archivo ficticio <code>examples/programa_demo.docx</code> del proyecto.</p>
+      </details>
+      <div class="teacher-import-privacy"><strong>Privacidad</strong><p>El Word original se procesa sin almacenarse como archivo. Usa únicamente documentos ficticios o autorizados.</p></div>
+    </aside>
+  </div>
+  <p class="teacher-import-note">La importación crea un <strong>borrador editable</strong>. Coordinación solo podrá revisarlo cuando lo presentes.</p>
+</div>
+<script src="{% static 'js/teacher_upload.js' %}" defer></script>
 {% endblock %}

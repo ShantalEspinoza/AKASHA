@@ -5,7 +5,7 @@
 <div class="page-heading"><div><span class="eyebrow eyebrow--dark">INSTITUCIÓN · {{ membership.institution.name|upper }}</span>
 <h1>{% if membership.role == 'coordinator' %}Visión documental <em>institucional.</em>{% else %}Tu trabajo, <em>con continuidad.</em>{% endif %}</h1>
 <p>{% if membership.role == 'coordinator' %}Consulta qué documentos se han presentado y cuáles necesitan revisión.{% else %}Reutiliza programas académicos, revisa sus datos y genera documentos con trazabilidad.{% endif %}</p></div>
-{% if membership.role == 'teacher' %}<a class="btn btn-primary" href="{% url 'upload' %}">+ Importar programa</a>{% endif %}</div>
+{% if membership.role == 'teacher' %}<a class="btn btn-primary" href="{% url 'upload' %}"><svg class="teacher-home-primary-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V4m-4 4 4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg> Importar programa</a>{% endif %}</div>
 <div class="stat-grid"><div class="stat"><span>ASIGNATURAS</span><strong>{{ counts.courses|stringformat:'02d' }}</strong><small>En tu espacio de trabajo</small></div>
 <div class="stat"><span>PRESENTADAS</span><strong>{{ counts.submitted|stringformat:'02d' }}</strong><small>Pendientes de revisión</small></div>
 <div class="stat"><span>CON OBSERVACIONES</span><strong>{{ counts.observed|stringformat:'02d' }}</strong><small>Requieren nueva versión</small></div>
