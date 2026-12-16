@@ -1,181 +1,123 @@
-# Arquitectura y modelo de datos
+# Arquitectura técnica de AKASHA
 
-**Estado:** arquitectura implementada en AKASHA 0.1, con restricciones conocidas para desarrollo local.
+**Estado:** MVP AKASHA 0.6 · **Base verificada:** `main` en commit `0efffce` (16-12-2026) · **Destino:** desarrollo local, no producción.
 
-## Criterios de diseño
+## Propósito y límites
 
-El proyecto utiliza un **monolito modular con Django**. Las interfaces HTML, la lógica de aplicación y la persistencia se distribuyen en módulos del mismo proceso. Esta elección reduce dependencias y permite verificar los flujos sin desplegar múltiples servicios.
+AKASHA apoya dos trabajos institucionales: (1) gestión y revisión documental de programas académicos y (2) análisis preliminar de oferta académica. **No es un LMS**, no modifica la matrícula ni los horarios oficiales, no acredita la calidad pedagógica y no valida externamente contratos o actas. Las operaciones relevantes requieren revisión humana.
 
-| Decisión | Motivo técnico | Límite |
-|---|---|---|
-| Django + templates | ORM, formularios, autenticación, administración y pruebas en una pila | Frontend acoplado al servidor por diseño |
-| SQLite local | Reproducibilidad sin servidor de base de datos | Concurrencia y despliegue institucional no evaluados |
-| Servicios de aplicación | Aislar reglas del ciclo documental | Evitar clases/capas vacías sin casos de uso |
-| Parser DOCX determinista | Errores explícitos y pruebas sobre etiquetas conocidas | No interpreta documentos arbitrarios |
-| `JSONField` en versiones | Estructura pequeña y delimitada de contenido | Consultas curriculares finas requerirían otro modelo |
-| Descartar el DOCX original | Minimizar retención de archivos | Se pierde el documento de entrada exacto |
-| DOCX generado en memoria | No acumular archivos derivados | Salida de demostración, no plantilla oficial |
-| Una membresía por usuario | Modelo de autorización acotado | Sin usuarios que pertenezcan a varias instituciones |
+## Decisión de arquitectura
 
-## Componentes
+Se implementó un **monolito modular Django 6.1.3** con plantillas HTML, servicios Python, ORM y SQLite local. Los módulos `academia` y `oferta` comparten identidad institucional y autenticación, pero preservan reglas diferenciadas. Véase [ADR-001](ADR-001_MONOLITO_MODULAR.md).
 
 ```mermaid
 flowchart LR
-    U[Docente / Coordinación] --> W[Plantillas y formularios]
-    W --> V[Vistas y autorización]
-    V --> S[Servicios de aplicación]
-    V --> Q[Selectores de acceso]
-    Q --> ORM[Django ORM]
-    S --> ORM
-    S --> P[Extractor DOCX]
-    S --> R[Validación documental]
-    V --> E[Generador DOCX]
-    ORM --> DB[(SQLite)]
-    E --> O[Documento de salida]
+    U[Docente / Coordinación] --> WEB[HTML, formularios y sesiones Django]
+    WEB --> AUTH[Autenticación, membresía, rol y alcance]
+    AUTH --> A[academia: versiones, servicios, parser y exportador]
+    AUTH --> O[oferta: CSV, escenarios, planificación y decisiones]
+    A --> ORM[Django ORM]
+    O --> ORM
+    ORM --> DB[(SQLite local)]
+    A --> DOCX[Salida DOCX en memoria]
+    O --> CSV[Resumen CSV y auditoría interna]
 ```
 
-Las **vistas** controlan solicitudes y permisos; `services.py` ejecuta operaciones de negocio; `selectors.py` limita la visibilidad; `parser.py` y `validation.py` aplican reglas de procesamiento; `exporter.py` genera DOCX. El ORM representa entidades y administra la persistencia.
+| Componente | Responsabilidad | Código | Riesgo o límite |
+|---|---|---|---|
+| Autenticación y autorización | Sesiones, membresía única, roles Docente/Coordinación, aislamiento institucional | `academia/models.py`, `academia/permissions.py`, `academia/selectors.py` | No existe modelo de varios centros por cuenta. |
+| Gestión documental | Importar DOCX, extraer campos, editar, versionar, presentar, revisar, exportar | `academia/parser.py`, `services.py`, `validation.py`, `exporter.py`, `views.py` | Solo se reconocen etiquetas y formatos conocidos. |
+| Oferta agregada | Validación CSV, fotografías por periodo, indicadores y comparaciones | `oferta/csv_import.py`, `comparison.py`, `findings.py`, `views.py` | No utiliza datos individuales ni los modifica en origen. |
+| Decisión institucional | Escenarios, restricciones, referencias y decisión humana registrada | `oferta/workflow.py`, `workflow_views.py`, `models.py` | Referencia marcada como revisada no prueba autenticidad documental. |
+| Planificación preliminar | Propuestas de aulas, franjas, disponibilidades y asignaciones docentes | `oferta/room_planning.py`, `room_views.py`, `staff_planning.py`, `staff_views.py` | Sin integración con horarios ni contratos oficiales. |
+| Operación y verificación | Pruebas, cobertura, comprobaciones automatizadas | `academia/tests/`, `oferta/tests/`, `.github/workflows/ci.yml` | No sustituye ensayo de concurrencia ni auditoría de seguridad. |
 
-## Esquema persistente
-
-El siguiente diagrama representa las entidades de `academia/models.py`. `USER` es una entidad de referencia provista por el sistema de autenticación de Django y no una tabla propia de `academia`. Se muestran relaciones principales; los campos auxiliares y las claves foráneas hacia el usuario están descritos en el código.
+## Modelo de datos: núcleo documental
 
 ```mermaid
 erDiagram
     INSTITUTION ||--o{ MEMBERSHIP : tiene
-    USER ||--o| MEMBERSHIP : pertenece
+    USER ||--o| MEMBERSHIP : posee
     INSTITUTION ||--|| INSTITUTION_POLICY : configura
-    INSTITUTION ||--o{ COURSE : registra
-    USER ||--o{ COURSE : responsable
-    COURSE ||--o{ COURSE_VERSION : contiene
-    COURSE_VERSION ||--o{ REVIEW_EVENT : recibe
-    USER ||--o{ REVIEW_EVENT : registra
-    COURSE_VERSION o|--o{ COURSE_VERSION : origen
-
-    INSTITUTION {
-        bigint id PK
-        string name
-        string slug UK
-    }
-    USER {
-        bigint id PK
-        string username UK
-    }
-    MEMBERSHIP {
-        bigint id PK
-        bigint user_id FK
-        bigint institution_id FK
-        string role
-    }
-    INSTITUTION_POLICY {
-        bigint id PK
-        bigint institution_id FK
-        int revision
-        json required_fields
-        string title
-    }
-    COURSE {
-        bigint id PK
-        bigint institution_id FK
-        bigint owner_id FK
-        string code
-        string title
-    }
-    COURSE_VERSION {
-        bigint id PK
-        bigint course_id FK
-        bigint based_on_id FK
-        bigint created_by_id FK
-        int number
-        json data
-        string status
-        datetime submitted_at
-    }
-    REVIEW_EVENT {
-        bigint id PK
-        bigint version_id FK
-        bigint reviewer_id FK
-        string decision
-        string note
-    }
+    INSTITUTION ||--o{ COURSE : contiene
+    COURSE ||--o{ COURSE_VERSION : versiona
+    COURSE_VERSION ||--o{ REVIEW_EVENT : registra
+    COURSE_VERSION o|--o{ COURSE_VERSION : deriva
 ```
 
-**Restricciones de base de datos:** código único por institución (`course_code_per_institution`), número único por asignatura (`version_number_per_course`) y número de versión positivo (`positive_version_number`). `Membership.user` e `InstitutionPolicy.institution` tienen relación uno a uno. La referencia `based_on` es opcional y su pertenencia a la misma asignatura se comprueba con validación de modelo/servicio, no mediante una restricción SQL intertabla.
+- `Institution`: nombre y `slug` único. `Membership` une una cuenta de Django con una institución y un rol.
+- `InstitutionPolicy`: campos obligatorios y revisión de la política; se toma una fotografía de requisitos al presentar.
+- `Course`: código único por institución y responsable docente.
+- `CourseVersion`: versión numerada, estado (`draft`, `submitted`, `observed`, `approved`), `data` estructurado en JSON, origen opcional y creador.
+- `ReviewEvent`: resultado, fecha, revisor y observaciones. Una versión presentada no se edita desde el flujo normal; una nueva versión conserva su antecedente.
 
-El contenido de `CourseVersion.data` tiene esta forma en 0.1:
-
-```json
-{
-  "general_objective": "Diseñar algoritmos elementales",
-  "units": ["Algoritmos", "Variables", "Estructuras de control"],
-  "bibliography": "Material de demostración"
-}
-```
-
-No hay entidades persistidas independientes para unidades y bibliografía. El nombre y código de una asignatura pertenecen a `Course`; su edición histórica **no está versionada** en 0.1.
-
-## Ciclo de vida documental
+## Modelo de datos: oferta y planificación
 
 ```mermaid
-stateDiagram-v2
-    [*] --> Borrador : importar / reutilizar
-    Borrador --> Borrador : editar y guardar
-    Borrador --> Presentado : validación satisfactoria
-    Presentado --> Observado : revisión con observaciones
-    Presentado --> Conforme : revisión conforme
-    Observado --> NuevoBorrador : reutilizar
-    Conforme --> NuevoBorrador : reutilizar
-    NuevoBorrador --> Borrador : crear otra instancia
+erDiagram
+    INSTITUTION ||--o{ OFERTA_CARGA : recibe
+    OFERTA_CARGA ||--o{ GRUPO_OFERTA : contiene
+    OFERTA_CARGA ||--o{ EVALUACION_ESCENARIO : analiza
+    EVALUACION_ESCENARIO ||--o{ EVIDENCIA_OFERTA : referencia
+    EVALUACION_ESCENARIO ||--o{ DECISION_OFERTA : decide
+    OFERTA_CARGA ||--o{ COMENTARIO_PILOTO : recibe
+    EVALUACION_ESCENARIO ||--o{ ASIGNACION_AULA : propone
+    AULA_OFERTA ||--o{ ASIGNACION_AULA : utiliza
+    ASIGNACION_AULA ||--o{ ASIGNACION_DOCENTE : asigna
+    RECURSO_DOCENTE ||--o{ ASIGNACION_DOCENTE : participa
+    RECURSO_DOCENTE ||--o{ DISPONIBILIDAD_DOCENTE : declara
 ```
 
-Una versión presentada deja de ser editable desde el flujo web. Reutilizar una versión crea **otro registro** con copia independiente de `data`, incluso cuando la versión de origen está observada o conforme. La inmutabilidad se aplica mediante los servicios y permisos; no es una restricción física universal de SQLite.
+Las entidades técnicas se denominan en código `OfertaCarga`, `GrupoOferta`, `EvaluacionEscenario`, `EvidenciaOferta`, `DecisionOferta`, `ComentarioPiloto`, `AulaOferta`, `AsignacionAulaOferta`, `RecursoDocenteOferta`, `DisponibilidadDocenteOferta` y `AsignacionDocenteOferta`. `PoliticaOferta` mantiene umbrales de ocupación por institución.
 
-## Presentación de una versión
+**Reglas:** una carga es una fotografía identificada mediante SHA-256 de su origen, sin modificación retroactiva de la oferta oficial; las hipótesis registran los IDs de grupos conservados y cálculos agregados; las decisiones son actos humanos de revisión. Las propuestas de franjas pueden retirarse conservando su registro. No equivalen a reservas oficiales.
+
+## Contratos de entrada, salida y errores
+
+| Operación | Entrada | Salida / efecto | Rechazo relevante |
+|---|---|---|---|
+| Importar programa | `POST /importar/` con DOCX etiquetado (máximo 2 MiB), código/título auxiliares opcionales | Nuevo borrador de `CourseVersion`; redirección al editor | Archivo malformado, tipo incorrecto, sin etiquetas o límites excedidos. |
+| Presentar | `POST /versiones/<id>/presentar/`, rol Docente | Estado `submitted` y fotografía de política | Campos requeridos ausentes: sigue `draft`. |
+| Revisar | `POST /versiones/<id>/revisar/`, rol Coordinación | `ReviewEvent` y estado `observed`/`approved` | Versión no presentada o rol incorrecto. |
+| Importar oferta | `POST /oferta/` con CSV UTF-8, columnas exactas, hasta 300 filas y 256 KiB | `OfertaCarga` y `GrupoOferta` coherentes | Período mixto, grupo duplicado, inscritos superiores a capacidad, coste inválido; sin escritura parcial. |
+| Simular oferta | `/oferta/cargas/<id>/simular/` con selección de grupos y explicación | Evaluación registrada sin alterar carga original | Selección ajena, hipótesis incompleta o falta de justificación. |
+| Revisar hipótesis | `POST /oferta/cargas/<id>/evaluaciones/<id>/decidir/` | `DecisionOferta` con fundamento | Validación preliminar impedida cuando quedan bloqueos. |
+| Exportar | Rutas DOCX/CSV de la aplicación | Descarga generada bajo permisos de rol e institución | Solicitud ajena a la institución rechazada. |
+
+Las rutas son relativas al servidor local. Para exactitud de nombres y parámetros, consultar `academia/urls.py` y `oferta/urls.py`. Los resultados HTML pueden redirigir tras una escritura válida (`302`). Un acceso prohibido puede responder `403` o `404` según se deniegue la acción o se oculte la existencia de un recurso.
+
+## Flujos observables
 
 ```mermaid
-sequenceDiagram
-    actor Docente
-    participant V as Vista
-    participant S as Servicio
-    participant DB as ORM / SQLite
-    participant R as Validador
-    Docente->>V: Solicita presentar borrador
-    V->>S: submit_version(version, user)
-    S->>DB: Recupera versión y política
-    S->>R: Valida campos obligatorios
-    alt Campos ausentes
-        R-->>S: Incidencias
-        S-->>V: Sin cambio de estado
-        V-->>Docente: Campos pendientes
-    else Datos válidos
-        S->>DB: Guarda estado, fecha y copia de la política
-        S-->>V: Presentación registrada
-        V-->>Docente: Estado presentado
-    end
+flowchart TD
+    A[Docente: DOCX] --> B[Extracción y borrador]
+    B --> C{Campos requeridos completos?}
+    C -- No --> D[Informar pendientes; conservar borrador]
+    D --> B
+    C -- Sí --> E[Presentar a coordinación]
+    E --> F[Coordinación: revisar]
+    F --> G[Estado e historial persistentes]
 ```
 
-Los servicios de importación, reutilización, edición, presentación y revisión utilizan transacciones. En SQLite, `select_for_update()` no ofrece el mismo bloqueo por filas que PostgreSQL; la concurrencia debe revisarse antes de un despliegue multiusuario real.
+```mermaid
+flowchart TD
+    A[Coordinación: CSV agregado] --> B[Validación total antes de escritura]
+    B --> C{Datos válidos?}
+    C -- No --> D[Rechazar sin registros parciales]
+    C -- Sí --> E[Fotografía y métricas]
+    E --> F[Hipótesis y condiciones]
+    F --> G[Evidencias / aulas / recursos]
+    G --> H[Decisión humana]
+    H --> I[Historial y exportación]
+```
 
-## Autorización
+## Acoplamiento, consistencia y límites
 
-| Recurso / operación | Docente responsable | Coordinación de la institución |
-|---|---|---|
-| Borrador | Consultar y editar | Sin acceso, incluida URL directa |
-| Versión presentada/revisada | Consultar y exportar | Consultar y exportar |
-| Presentación de borrador | Sí | No |
-| Revisión de versión presentada | No | Sí |
-| Crear versión derivada | Sí | No |
+- Los cálculos y validaciones críticas se implementan en módulos importables independientemente de la capa HTML; esto facilita probar las reglas sin navegador.
+- `academia/services.py` utiliza transacciones para el flujo documental y aplica comprobaciones de estado/rol.
+- `oferta/csv_import.py` valida la totalidad del archivo antes de persistir; `oferta/services.py` concentra creación de fotografías.
+- SQLite y `runserver` se mantienen para demo reproducible. No se ha acreditado un despliegue concurrente o institucional real; `select_for_update()` no ofrece en SQLite la semántica de bloqueo por fila de otros motores.
+- La disponibilidad docente es declarada, no contrastada con RR. HH.; la verificación de referencias de evidencia es administrativa, no pericial.
+- La gestión de datos personales reales, backups operativos, integración con sistemas académicos y una evaluación de seguridad de producción son trabajos pendientes.
 
-Las consultas limitan la institución; los docentes solo consultan asignaturas propias y coordinación solo asignaturas con versiones presentadas o revisadas. La denegación de acceso a un borrador se manifiesta como `404`, evitando exponer su existencia en esa vista. No hay confirmación adicional ni retirada controlada para una presentación accidental.
-
-## Seguridad y límites operativos
-
-- Protección CSRF, sesiones Django, comprobación de pertenencia y control de acceso por rol/estado.
-- Validación de DOCX a nivel de paquete: 2 MiB de entrada, 12 MiB de tamaño descomprimido, máximo 500 partes; rechazo de paquetes inválidos y de componentes macro conocidos.
-- `python-docx` no ejecuta macros, pero estas medidas **no equivalen** a análisis antivirus o sanitización completa.
-- No se persisten DOCX originales ni archivos exportados; se almacena contenido estructurado y eventos de revisión.
-- `DEBUG=True` y `runserver` son exclusivamente para desarrollo local. El despliegue real requiere gestión de secretos, HTTPS, backups, monitoreo, privacidad y revisión de la seguridad.
-
-## Evolución técnica condicionada
-
-La normalización de datos curriculares, las plantillas configurables, la compatibilidad LMS, el despliegue remoto y la migración a otro motor de base de datos se evaluarán a partir de requisitos reales y pruebas de carga/uso. No forman parte de AKASHA 0.1.
+**Referencias de mantenimiento:** [Pruebas](PRUEBAS.md) · [Trazabilidad](TRAZABILIDAD.md) · [Riesgos](SEGURIDAD_Y_RIESGOS.md) · [Operación](OPERACION_Y_RECUPERACION.md).
